@@ -386,8 +386,8 @@ const RELIEF_FRAG = /* glsl */ `
   void main() {
     vec2 uv = vUv;
     float d = uHasDepth > 0.5 ? texture2D(uDepthMap, uv).r : 0.5;
-    // Depth-aware parallax UV warp (mouse -> editor typing cursor -> gentle random)
-    vec2 shift = (d - 0.35) * uGaze * 0.036;
+    // Depth-aware parallax UV warp (typing cursor -> global IDE mouse -> gentle random)
+    vec2 shift = (d - 0.35) * uGaze * 0.058;
     vec2 suv = clamp(uv - shift, 0.004, 0.996);
     vec4 tex = texture2D(uColorMap, suv);
     vec3 col = tex.rgb;
@@ -913,8 +913,8 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
     const gx = gazeSource === 'random' ? randomGaze.x : pointerX;
     const gy = gazeSource === 'random' ? randomGaze.y : pointerY;
 
-    let tRotY = gx * 0.065;
-    let tRotX = gy * 0.035;
+    let tRotY = gx * 0.14;
+    let tRotX = gy * 0.075;
     let tLift = reducedMotion ? 0 : Math.sin(elapsed * 1.5) * 0.014;
     let tAura = 0;
 
@@ -962,8 +962,8 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
       }
     }
 
-    damp.rotY = THREE.MathUtils.damp(damp.rotY, tRotY, 6, dt);
-    damp.rotX = THREE.MathUtils.damp(damp.rotX, tRotX, 6, dt);
+    damp.rotY = THREE.MathUtils.damp(damp.rotY, tRotY, 9, dt);
+    damp.rotX = THREE.MathUtils.damp(damp.rotX, tRotX, 9, dt);
     damp.liftY = THREE.MathUtils.damp(damp.liftY, tLift, 6, dt);
     damp.aura = THREE.MathUtils.damp(damp.aura, tAura, 5, dt);
 

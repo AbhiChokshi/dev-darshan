@@ -2,7 +2,7 @@
   "name": "dev-darshan",
   "displayName": "Dev Darshan — Sanatan Mandir",
   "description": "A serene, respectful, offline-first Sanatan Mandir inside the Explorer sidebar featuring 56 Hindu deities with sculpted Three.js 3D mudras, personality-matched darshan & aashirvad animations, vahan companions, 2026–2035 festival auto-switch, and gentle editor-wide blessing glow.",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "publisher": "AbhiChokshi",
   "license": "MIT",
   "repository": {
@@ -80,6 +80,11 @@
           "type": "boolean",
           "default": true,
           "description": "Show a brief soft golden window-wide aashirvad shimmer across visible editors when blessing is given (auto-disabled under reduced motion)."
+        },
+        "devDarshan.globalMouseTracking": {
+          "type": "boolean",
+          "default": true,
+          "description": "Track mouse position across the entire IDE window (Editor, Terminal, Explorer, Chat) so the deity gazes warmly where you work (Windows, read-only, paused when unfocused or hidden)."
         },
         "devDarshan.customMediaFolder": {
           "type": "string",

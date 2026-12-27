@@ -1,5 +1,5 @@
 const vscode = require('vscode');
-const { execFile } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -115,6 +115,8 @@ class DevDarshanController {
     this.glowTimers = [];
     this.glowDeco = null;
     this.lastCursorPostMs = 0;
+    this.mouseProc = null;
+    this.mouseBuf = '';
 
     const gs = context.globalState;
     this.selectedDeityId = gs.get('devDarshan.selectedDeityId', 'ganesh-bhagwan');
@@ -138,6 +140,7 @@ class DevDarshanController {
       reducedMotion: cfg.get('reducedMotion', false),
       codingMilestones: cfg.get('codingMilestones', false),
       windowBlessingGlow: cfg.get('windowBlessingGlow', true),
+      globalMouseTracking: cfg.get('globalMouseTracking', true),
       customMediaFolder: String(cfg.get('customMediaFolder', '') || '').trim(),
     };
   }
@@ -162,10 +165,13 @@ class DevDarshanController {
       if (this.view) {
         this.view.webview.postMessage({ type: 'visibility', visible: this.view.visible });
       }
+      this.syncGlobalMouseTracker();
     });
     view.onDidDispose(() => {
+      this.stopGlobalMouseTracker();
       this.view = null;
     });
+    this.syncGlobalMouseTracker();
   }
 
   renderHtml() {
@@ -494,6 +500,77 @@ class DevDarshanController {
     this.glowTimers.push(setTimeout(() => this.disposeGlow(), 960));
   }
 
+  startGlobalMouseTracker() {
+    if (this.mouseProc || process.platform !== 'win32') return;
+    const psScript = [
+      'Add-Type -AssemblyName System.Windows.Forms',
+      '$last = ""',
+      'while ($true) {',
+      '  $p = [System.Windows.Forms.Cursor]::Position',
+      '  $b = [System.Windows.Forms.Screen]::FromPoint($p).Bounds',
+      '  $rx = ($p.X - $b.X) / [Math]::Max(1, $b.Width)',
+      '  $ry = ($p.Y - $b.Y) / [Math]::Max(1, $b.Height)',
+      '  $nx = [Math]::Round([Math]::Max(-1, [Math]::Min(1, $rx * 2.1 - 0.35)), 3)',
+      '  $ny = [Math]::Round([Math]::Max(-1, [Math]::Min(1, $ry * 2.0 - 1.0)), 3)',
+      '  $line = "$nx,$ny"',
+      '  if ($line -ne $last) { [Console]::WriteLine($line); $last = $line }',
+      '  Start-Sleep -Milliseconds 120',
+      '}',
+    ].join('; ');
+    try {
+      const proc = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', psScript], {
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      });
+      this.mouseProc = proc;
+      this.mouseBuf = '';
+      proc.stdout.on('data', (chunk) => {
+        this.mouseBuf += chunk.toString('utf8');
+        const lines = this.mouseBuf.split(/\r?\n/);
+        this.mouseBuf = lines.pop() || '';
+        const latest = lines[lines.length - 1];
+        if (!latest || !this.view || !this.view.visible) return;
+        const [nxStr, nyStr] = latest.split(',');
+        const nx = Number(nxStr);
+        const ny = Number(nyStr);
+        if (Number.isFinite(nx) && Number.isFinite(ny)) {
+          this.view.webview.postMessage({ type: 'globalMouse', nx, ny });
+        }
+      });
+      proc.on('exit', () => {
+        if (this.mouseProc === proc) this.mouseProc = null;
+      });
+      proc.on('error', () => {
+        if (this.mouseProc === proc) this.mouseProc = null;
+      });
+    } catch {
+      this.mouseProc = null;
+    }
+  }
+
+  stopGlobalMouseTracker() {
+    if (this.mouseProc) {
+      const p = this.mouseProc;
+      this.mouseProc = null;
+      try { p.kill(); } catch {}
+    }
+    this.mouseBuf = '';
+  }
+
+  syncGlobalMouseTracker() {
+    const cfg = this.getConfig();
+    const shouldRun = Boolean(
+      process.platform === 'win32'
+      && cfg.globalMouseTracking
+      && !cfg.reducedMotion
+      && this.view
+      && this.view.visible
+      && vscode.window.state.focused,
+    );
+    if (shouldRun) this.startGlobalMouseTracker();
+    else this.stopGlobalMouseTracker();
+  }
+
   postCursorTrack(ev) {
     if (!this.view || !this.view.visible || !ev || !ev.textEditor || !ev.selections || !ev.selections[0]) return;
     const now = Date.now();
@@ -625,6 +702,7 @@ function activate(context) {
     }),
     vscode.commands.registerCommand('devDarshan.previewFestival', () => ctrl.pickFestivalPreview()),
     vscode.commands.registerCommand('devDarshan.giveAashirvad', () => ctrl.triggerWindowBlessingGlow(ctrl.selectedDeityId)),
+    vscode.window.onDidChangeWindowState(() => ctrl.syncGlobalMouseTracker()),
     vscode.window.onDidChangeActiveTextEditor(() => ctrl.postEditorEvent('editorChanged')),
     vscode.window.onDidChangeTextEditorSelection((e) => ctrl.postCursorTrack(e)),
     vscode.workspace.onDidSaveTextDocument(() => ctrl.postEditorEvent('fileSaved')),
@@ -639,14 +717,17 @@ function activate(context) {
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration('devDarshan.customMediaFolder')) ctrl.renderHtml();
-      else if (e.affectsConfiguration('devDarshan')) ctrl.pushState();
+      else if (e.affectsConfiguration('devDarshan')) {
+        ctrl.syncGlobalMouseTracker();
+        ctrl.pushState();
+      }
     }),
   );
 
   const milestoneTimer = setInterval(() => {
     if (vscode.window.state.focused) ctrl.checkMilestones();
   }, 15000);
-  context.subscriptions.push({ dispose: () => { clearInterval(milestoneTimer); ctrl.disposeGlow(); } });
+  context.subscriptions.push({ dispose: () => { clearInterval(milestoneTimer); ctrl.disposeGlow(); ctrl.stopGlobalMouseTracker(); } });
 }
 
 module.exports = { activate, deactivate: () => {}, findCustomDeityPhoto, resolveDeity3DAssets, resolveDeityGlb, resolveDeityPortraitPlate, resolveDeityDepthMap };

@@ -502,17 +502,18 @@
     rig.style.setProperty('--tilt-y', '0deg');
     rig.style.setProperty('--tilt-x', '0deg');
   });
+  // Priority: active file typing cursor (< 1.8s) -> global IDE mouse (< 3.0s) -> gentle random idle gaze!
   setInterval(() => {
     if (!scene3d || !viewVisible || isReducedMotion()) return;
     const now = Date.now();
-    if (now - lastPointerMs < 2500) {
-      scene3d.setGazeTarget(pointerGaze.x, pointerGaze.y, 'mouse');
-    } else if (now - lastCursorMs < 3500) {
+    if (now - lastCursorMs < 1800) {
       scene3d.setGazeTarget(cursorGaze.x, cursorGaze.y, 'cursor');
+    } else if (now - lastPointerMs < 3000) {
+      scene3d.setGazeTarget(pointerGaze.x, pointerGaze.y, 'mouse');
     } else {
       scene3d.setGazeTarget(0, 0, 'random');
     }
-  }, 500);
+  }, 200);
   stage.addEventListener('click', (ev) => {
     if (ev.target && ev.target.closest && ev.target.closest('#dcDiyaCorner')) return;
     const d = currentDeity();
@@ -610,10 +611,16 @@
       if (d && d.offerings[0]) runOfferingSequence(d, d.offerings[0]);
     } else if (ev.data.type === 'editorEvent') {
       if (scene3d && viewVisible && !isReducedMotion()) scene3d.reactEditorEvent(ev.data.kind);
+    } else if (ev.data.type === 'globalMouse') {
+      pointerGaze = { x: Number(ev.data.nx) || 0, y: Number(ev.data.ny) || 0 };
+      lastPointerMs = Date.now();
+      if (scene3d && viewVisible && !isReducedMotion() && Date.now() - lastCursorMs >= 1800) {
+        scene3d.setGazeTarget(pointerGaze.x, pointerGaze.y, 'mouse');
+      }
     } else if (ev.data.type === 'cursorTrack') {
       cursorGaze = { x: Number(ev.data.nx) || 0.45, y: Number(ev.data.ny) || 0 };
       lastCursorMs = Date.now();
-      if (scene3d && viewVisible && !isReducedMotion() && Date.now() - lastPointerMs >= 2500) {
+      if (scene3d && viewVisible && !isReducedMotion()) {
         scene3d.setGazeTarget(cursorGaze.x, cursorGaze.y, 'cursor');
       }
     } else if (ev.data.type === 'visibility') {
