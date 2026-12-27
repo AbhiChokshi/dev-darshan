@@ -57,6 +57,16 @@ function resolveDeityPortraitPlate(searchDirs, deityId, toUri) {
   return hit ? toUri(hit) : '';
 }
 
+function resolveDeityDepthMap(searchDirs, deityId, toUri) {
+  if (!deityId || !/^[a-z0-9-]+$/.test(deityId)) return '';
+  const hit = findInDirs(searchDirs, [
+    path.join(deityId, 'depth.png'),
+    path.join(deityId, 'depth.webp'),
+    `${deityId}-depth.png`,
+  ]);
+  return hit ? toUri(hit) : '';
+}
+
 function resolveDeityGlb(searchDirs, deityId, toUri) {
   if (!deityId || !/^[a-z0-9-]+$/.test(deityId)) return '';
   const hit = findInDirs(searchDirs, [`${deityId}.glb`, path.join(deityId, `${deityId}.glb`), path.join(deityId, 'model.glb')]);
@@ -324,12 +334,15 @@ class DeityCornerController {
     const deities = {};
     const glbs = {};
     const plates = {};
+    const depths = {};
     const assets3d = {};
     const visibleDeities = ACTIVE_DEITIES.filter((d) => {
       const glbUri = resolveDeityGlb(search3dDirs, d.id, toUri);
       if (glbUri) glbs[d.id] = glbUri;
       const plateUri = resolveDeityPortraitPlate(search3dDirs, d.id, toUri);
       if (plateUri) plates[d.id] = plateUri;
+      const depthUri = resolveDeityDepthMap(search3dDirs, d.id, toUri);
+      if (depthUri) depths[d.id] = depthUri;
       return Boolean(glbUri || plateUri);
     });
     const listToShow = visibleDeities.length > 0 ? visibleDeities : ACTIVE_DEITIES;
@@ -364,6 +377,7 @@ class DeityCornerController {
       deities,
       glbs,
       plates,
+      depths,
       dracoBaseUri: wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'media', 'vendor', 'three', 'libs', 'draco', 'gltf'))) + '/',
       assets3d,
       vahans: loadDir('vahans'),
@@ -635,4 +649,4 @@ function activate(context) {
   context.subscriptions.push({ dispose: () => { clearInterval(milestoneTimer); ctrl.disposeGlow(); } });
 }
 
-module.exports = { activate, deactivate: () => {}, findCustomDeityPhoto, resolveDeity3DAssets, resolveDeityGlb, resolveDeityPortraitPlate };
+module.exports = { activate, deactivate: () => {}, findCustomDeityPhoto, resolveDeity3DAssets, resolveDeityGlb, resolveDeityPortraitPlate, resolveDeityDepthMap };

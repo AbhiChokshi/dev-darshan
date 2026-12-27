@@ -173,7 +173,9 @@ test('offline Three.js r188 bundle, import map, and scene3d follow r188 rules wi
   const fallback3dIds = ['ganesh-bhagwan', 'shiv-bhagwan', 'shri-krishna', 'kartikeya-murugan', 'hanuman-ji', 'lakshmi-mata', 'saraswati-mata'];
   for (const id of fallback3dIds) {
     assert.ok(fs.existsSync(path.join(root, 'media', 'deities', id, 'portrait-3d.jpg')), `Missing classical portrait plate: ${id}`);
+    assert.ok(fs.existsSync(path.join(root, 'media', 'deities', id, 'depth.png')), `Missing 3D relief depth map: ${id}`);
   }
+  assert.ok(sceneSrc.includes('ShaderMaterial') && sceneSrc.includes('tonemapping_fragment') && sceneSrc.includes('colorspace_fragment'), 'scene3d.js must use GLSL 3D relief shader with r188 tone mapping');
   assert.ok(fs.existsSync(path.join(root, 'docs', '3D-ASSET-GUIDE.md')), 'Missing 3D-ASSET-GUIDE.md');
   assert.ok(fs.existsSync(path.join(root, 'media', 'offerings', 'laddu.jpg')), 'Missing laddu.jpg 3D icon');
 });

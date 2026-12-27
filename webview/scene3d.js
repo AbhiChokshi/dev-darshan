@@ -141,6 +141,15 @@ function disposeOwnedSubtree(root, shared) {
           v.dispose();
         }
       }
+      if (m.uniforms) {
+        for (const u of Object.values(m.uniforms)) {
+          const val = u && u.value;
+          if (val && val.isTexture && !sharedTexs.has(val) && !seenT.has(val)) {
+            seenT.add(val);
+            val.dispose();
+          }
+        }
+      }
       m.dispose();
     }
   });
@@ -334,6 +343,124 @@ function buildOffering3D(iconKey, shared) {
   return g;
 }
 
+const RELIEF_VERT = /* glsl */ `
+  uniform sampler2D uDepthMap;
+  uniform float uHasDepth;
+  uniform float uTime;
+  uniform float uMotion;
+  uniform float uDepthScale;
+  uniform float uBless;
+  varying vec2 vUv;
+  varying float vDepth;
+
+  void main() {
+    vUv = uv;
+    float d = uHasDepth > 0.5 ? texture2D(uDepthMap, uv).r : 0.0;
+    vDepth = d;
+    vec3 pos = position;
+    // Real 3D sculpted relief pushed forward along Z
+    pos.z += d * uDepthScale;
+    // Gentle living breathing expansion centered on chest/torso
+    vec2 chest = vec2(0.5, 0.45);
+    float chestMask = exp(-dot((uv - chest) / vec2(0.24, 0.22), (uv - chest) / vec2(0.24, 0.22)));
+    float breath = sin(uTime * 1.75) * 0.026 * uMotion * chestMask;
+    pos.z += breath;
+    pos.y += sin(uTime * 1.75) * 0.010 * uMotion * chestMask;
+    // Soft blessing swell radiating gently forward during aashirvad
+    pos.z += uBless * 0.032 * d;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+  }
+`;
+
+const RELIEF_FRAG = /* glsl */ `
+  uniform sampler2D uColorMap;
+  uniform sampler2D uDepthMap;
+  uniform float uHasDepth;
+  uniform vec2 uGaze;
+  uniform float uTime;
+  uniform float uDiya;
+  uniform float uBless;
+  varying vec2 vUv;
+  varying float vDepth;
+
+  void main() {
+    vec2 uv = vUv;
+    float d = uHasDepth > 0.5 ? texture2D(uDepthMap, uv).r : 0.5;
+    // Depth-aware parallax UV warp (mouse -> editor typing cursor -> gentle random)
+    vec2 shift = (d - 0.35) * uGaze * 0.036;
+    vec2 suv = clamp(uv - shift, 0.004, 0.996);
+    vec4 tex = texture2D(uColorMap, suv);
+    vec3 col = tex.rgb;
+
+    // Finite-difference surface normals from depth map for living flickering diya rim light
+    if (uHasDepth > 0.5) {
+      vec2 eps = vec2(1.0 / 320.0, 1.0 / 240.0);
+      float dx = texture2D(uDepthMap, clamp(suv + vec2(eps.x, 0.0), 0.0, 1.0)).r
+               - texture2D(uDepthMap, clamp(suv - vec2(eps.x, 0.0), 0.0, 1.0)).r;
+      float dy = texture2D(uDepthMap, clamp(suv + vec2(0.0, eps.y), 0.0, 1.0)).r
+               - texture2D(uDepthMap, clamp(suv - vec2(0.0, eps.y), 0.0, 1.0)).r;
+      vec3 N = normalize(vec3(-dx * 4.2, -dy * 4.2, 1.0));
+      vec3 diyaDir = normalize(vec3(-0.78 + sin(uTime * 3.1) * 0.04, -0.58 + cos(uTime * 4.2) * 0.03, 0.72));
+      float ndl = max(dot(N, diyaDir), 0.0);
+      vec3 warmLight = vec3(1.0, 0.66, 0.24) * ndl * uDiya * 0.26 * (0.3 + 0.7 * d);
+      // Soft metallic shimmer on bright gold crowns/jewelry
+      float lum = dot(col, vec3(0.299, 0.587, 0.114));
+      float spec = pow(max(dot(reflect(-diyaDir, N), vec3(0.0, 0.0, 1.0)), 0.0), 14.0);
+      col += warmLight + vec3(1.0, 0.84, 0.44) * spec * smoothstep(0.45, 0.9, lum) * uDiya * 0.22;
+    }
+
+    // Upward golden aashirvad light sweep during blessing/offering (never washes out artwork!)
+    float sweepY = fract(uTime * 0.42);
+    float haloCenter = length((uv - vec2(0.5, 0.60)) * vec2(1.0, 1.2));
+    float haloGlow = exp(-haloCenter * haloCenter * 5.2) * (0.04 + 0.18 * uBless);
+    float waveBand = exp(-pow((uv.y - sweepY) * 6.0, 2.0)) * uBless * 0.14 * d;
+    col += vec3(1.0, 0.82, 0.36) * (haloGlow + waveBand);
+
+    gl_FragColor = vec4(col, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
+function buildAmbientDust() {
+  const count = 26;
+  const pos = new Float32Array(count * 3);
+  const speed = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * 2.5;
+    pos[i * 3 + 1] = -0.85 + Math.random() * 1.95;
+    pos[i * 3 + 2] = 0.22 + Math.random() * 0.55;
+    speed[i] = 0.08 + Math.random() * 0.14;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({
+    color: 0xffdf80,
+    size: 0.036,
+    transparent: true,
+    opacity: 0.45,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  return { points: new THREE.Points(geo, mat), geo, mat, pos, speed, count };
+}
+
+function buildFallingPetals(shared) {
+  const group = new THREE.Group();
+  const items = [];
+  for (let i = 0; i < 12; i++) {
+    const m = new THREE.Mesh(
+      shared.geo.petal,
+      i % 3 === 0 ? shared.mat.marigoldYellow : shared.mat.marigoldOrange,
+    );
+    m.scale.set(0.32, 0.14, 0.42);
+    m.visible = false;
+    group.add(m);
+    items.push({ mesh: m, vy: 0, vx: 0, rot: 0, life: 0, active: false });
+  }
+  return { group, items };
+}
+
 function buildSparkles() {
   const count = 32;
   const pos = new Float32Array(count * 3);
@@ -456,8 +583,10 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
   diya.group.position.set(-1.06, -0.94, 0.72);
   diya.group.scale.setScalar(0.88);
 
+  const dust = buildAmbientDust();
+  const petals = buildFallingPetals(shared);
   const sparkles = buildSparkles();
-  scene.add(backdropMesh, waveGroup, frame.group, thali, diya.group, sparkles.points);
+  scene.add(backdropMesh, waveGroup, frame.group, thali, diya.group, dust.points, petals.group, sparkles.points);
 
   const modelSlot = new THREE.Group();
   scene.add(modelSlot);
@@ -475,6 +604,7 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
   let currentDeity = null;
   let currentProfile = 'SERENE_BLESSING';
   let currentPlate = null;
+  let currentReliefMat = null;
   let currentGltf = null;
   let currentOffering = null;
   let mixer = null;
@@ -557,45 +687,88 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
     return true;
   }
 
-  function mountPortraitPlate(uri, token) {
+  function triggerPetalShower() {
+    if (reducedMotion) return;
+    for (const p of petals.items) {
+      p.active = true;
+      p.life = 0;
+      p.vy = -0.52 - Math.random() * 0.35;
+      p.vx = (Math.random() - 0.5) * 0.22;
+      p.rot = (Math.random() - 0.5) * 3.0;
+      p.mesh.position.set((Math.random() - 0.5) * 2.2, 1.05 + Math.random() * 0.45, 0.32 + Math.random() * 0.42);
+      p.mesh.visible = true;
+    }
+  }
+
+  function mountPortraitPlate(uri, depthUri, token) {
     if (!uri) return;
-    texLoader.load(uri, (tex) => {
-      if (token !== loadToken || disposed) { tex.dispose(); return; }
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
-      tex.needsUpdate = true;
+    texLoader.load(uri, (colorTex) => {
+      if (token !== loadToken || disposed) { colorTex.dispose(); return; }
+      colorTex.colorSpace = THREE.SRGBColorSpace;
+      colorTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+      colorTex.needsUpdate = true;
 
-      const group = new THREE.Group();
-      const aspect = (tex.image && tex.image.height) ? tex.image.width / tex.image.height : (4 / 3);
-      const plateH = 2.02;
-      const plateW = Math.min(2.74, plateH * aspect);
+      const buildMesh = (depthTex) => {
+        if (token !== loadToken || disposed) {
+          colorTex.dispose();
+          if (depthTex) depthTex.dispose();
+          return;
+        }
+        if (depthTex) {
+          depthTex.colorSpace = THREE.NoColorSpace;
+          depthTex.needsUpdate = true;
+        }
+        const group = new THREE.Group();
+        const aspect = (colorTex.image && colorTex.image.height) ? colorTex.image.width / colorTex.image.height : (4 / 3);
+        const plateH = 2.02;
+        const plateW = Math.min(2.74, plateH * aspect);
 
-      // Subtle bevelled antique-gold picture backing (no toy geometry!)
-      const backing = new THREE.Mesh(
-        new RoundedBoxGeometry(plateW + 0.08, plateH + 0.08, 0.06, 2, 0.02),
-        shared.mat.gold,
-      );
-      backing.position.z = -0.04;
-      group.add(backing);
+        const backing = new THREE.Mesh(
+          new RoundedBoxGeometry(plateW + 0.08, plateH + 0.08, 0.06, 2, 0.02),
+          shared.mat.gold,
+        );
+        backing.position.z = -0.05;
+        group.add(backing);
 
-      // Classical high-res murti plate — un-washed MeshBasicMaterial keeps artwork 100% faithful & crisp!
-      const plateMat = new THREE.MeshBasicMaterial({ map: tex });
-      const plate = new THREE.Mesh(new THREE.PlaneGeometry(plateW, plateH), plateMat);
-      plate.position.z = 0.0;
-      group.add(plate);
+        // High-res vertex-displaced 3D relief shader (breathing, parallax, moving diya speculars, aashirvad sweep!)
+        const reliefMat = new THREE.ShaderMaterial({
+          uniforms: {
+            uColorMap: { value: colorTex },
+            uDepthMap: { value: depthTex || colorTex },
+            uHasDepth: { value: depthTex ? 1.0 : 0.0 },
+            uGaze: { value: new THREE.Vector2(0, 0) },
+            uTime: { value: 0 },
+            uMotion: { value: reducedMotion ? 0.0 : 1.0 },
+            uDepthScale: { value: 0.34 },
+            uDiya: { value: diyaLit ? 1.0 : 0.0 },
+            uBless: { value: 0.0 },
+          },
+          vertexShader: RELIEF_VERT,
+          fragmentShader: RELIEF_FRAG,
+        });
+        currentReliefMat = reliefMat;
+        const plate = new THREE.Mesh(new THREE.PlaneGeometry(plateW, plateH, 112, 84), reliefMat);
+        plate.position.z = -0.01;
+        group.add(plate);
 
-      // Soft warm golden glow sheet subtly pulsing behind the plate on blessing
-      const glowMesh = new THREE.Mesh(new THREE.PlaneGeometry(plateW + 0.34, plateH + 0.34), shared.mat.auraPulse);
-      glowMesh.position.z = -0.09;
-      group.add(glowMesh);
+        const glowMesh = new THREE.Mesh(new THREE.PlaneGeometry(plateW + 0.34, plateH + 0.34), shared.mat.auraPulse);
+        glowMesh.position.z = -0.10;
+        group.add(glowMesh);
 
-      group.position.set(0, 0.06, -0.06);
-      modelSlot.add(group);
-      currentPlate = group;
+        group.position.set(0, 0.06, -0.08);
+        modelSlot.add(group);
+        currentPlate = group;
+      };
+
+      if (depthUri) {
+        texLoader.load(depthUri, (dTex) => buildMesh(dTex), undefined, () => buildMesh(null));
+      } else {
+        buildMesh(null);
+      }
     });
   }
 
-  function setDeity(deity, glbUri, plateUri) {
+  function setDeity(deity, glbUri, plateUri, depthUri) {
     if (disposed || !deity) return;
     const token = ++loadToken;
     currentDeity = deity;
@@ -605,6 +778,7 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
     gltfActions = {};
     clearSlot(modelSlot);
     currentPlate = null;
+    currentReliefMat = null;
     currentGltf = null;
 
     const oldTex = backdropMat.map;
@@ -632,15 +806,16 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
           for (const clip of gltf.animations) gltfActions[clip.name] = mixer.clipAction(clip);
           playGltfClip('idle', false);
         }
-      }).catch(() => mountPortraitPlate(plateUri, token));
+      }).catch(() => mountPortraitPlate(plateUri, depthUri, token));
     } else {
-      mountPortraitPlate(plateUri, token);
+      mountPortraitPlate(plateUri, depthUri, token);
     }
   }
 
   function startRingWave() {
     ringWave = { t: 0, fired: false };
     bellSwing = 1.0;
+    triggerPetalShower();
   }
 
   function playOffering(offering) {
@@ -796,6 +971,37 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
     modelSlot.position.y = damp.liftY;
     shared.mat.auraPulse.opacity = damp.aura;
 
+    // Drive live GLSL depth-relief uniforms (breathing, parallax gaze, diya speculars, golden blessing sweep)
+    if (currentReliefMat) {
+      currentReliefMat.uniforms.uTime.value = elapsed;
+      currentReliefMat.uniforms.uMotion.value = reducedMotion ? 0.0 : 1.0;
+      currentReliefMat.uniforms.uDiya.value = diyaLit ? (0.78 + Math.sin(elapsed * 8.2) * 0.22) : 0.0;
+      currentReliefMat.uniforms.uBless.value = damp.aura * 3.2;
+      currentReliefMat.uniforms.uGaze.value.x = THREE.MathUtils.damp(currentReliefMat.uniforms.uGaze.value.x, gx, 6, dt);
+      currentReliefMat.uniforms.uGaze.value.y = THREE.MathUtils.damp(currentReliefMat.uniforms.uGaze.value.y, -gy, 6, dt);
+    }
+
+    // Rising ambient temple dust motes
+    if (!reducedMotion) {
+      for (let i = 0; i < dust.count; i++) {
+        dust.pos[i * 3 + 1] += dust.speed[i] * dt;
+        dust.pos[i * 3] += Math.sin(elapsed * 0.9 + i) * 0.025 * dt;
+        if (dust.pos[i * 3 + 1] > 1.15) dust.pos[i * 3 + 1] = -0.88;
+      }
+      dust.geo.attributes.position.needsUpdate = true;
+    }
+
+    // Falling marigold petals during blessing/offering
+    for (const p of petals.items) {
+      if (!p.active) continue;
+      p.life += dt;
+      p.mesh.position.y += p.vy * dt;
+      p.mesh.position.x += (p.vx + Math.sin(elapsed * 3.2 + p.rot) * 0.08) * dt;
+      p.mesh.rotation.z += p.rot * dt;
+      p.mesh.rotation.x += p.rot * 0.6 * dt;
+      if (p.mesh.position.y < -1.05 || p.life > 3.5) { p.active = false; p.mesh.visible = false; }
+    }
+
     // Expanding concentric golden blessing wave (small -> wide) synced with editor file blink!
     if (ringWave) {
       ringWave.t += dt;
@@ -857,6 +1063,8 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
       ringOuter.geometry.dispose();
       sparkles.geo.dispose();
       sparkles.mat.dispose();
+      dust.geo.dispose();
+      dust.mat.dispose();
       shared.dispose();
       dracoLoader.dispose();
       composer.dispose();

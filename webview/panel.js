@@ -160,7 +160,8 @@
 
     const glbUri = (state.media && state.media.glbs && state.media.glbs[deity.id]) || '';
     const plateUri = (state.media && state.media.plates && state.media.plates[deity.id]) || '';
-    const nextKey = `${deity.id}|${glbUri}|${plateUri}`;
+    const depthUri = (state.media && state.media.depths && state.media.depths[deity.id]) || '';
+    const nextKey = `${deity.id}|${glbUri}|${plateUri}|${depthUri}`;
 
     if (scene3d) {
       scene3d.resume();
@@ -170,7 +171,7 @@
       scene3d.setReducedMotion(false);
       if (mountedKey !== nextKey) {
         mountedKey = nextKey;
-        scene3d.setDeity(deity, glbUri, plateUri);
+        scene3d.setDeity(deity, glbUri, plateUri, depthUri);
       }
       return;
     }
@@ -227,10 +228,11 @@
       }
       const latestGlb = (state.media && state.media.glbs && state.media.glbs[latest.id]) || '';
       const latestPlate = (state.media && state.media.plates && state.media.plates[latest.id]) || '';
-      const latestKey = `${latest.id}|${latestGlb}|${latestPlate}`;
+      const latestDepth = (state.media && state.media.depths && state.media.depths[latest.id]) || '';
+      const latestKey = `${latest.id}|${latestGlb}|${latestPlate}|${latestDepth}`;
       if (mountedKey !== latestKey) {
         mountedKey = latestKey;
-        scene3d.setDeity(latest, latestGlb, latestPlate);
+        scene3d.setDeity(latest, latestGlb, latestPlate, latestDepth);
       }
     });
   }
