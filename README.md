@@ -10,7 +10,10 @@ A warm, respectful, offline-first devotional corner that lives directly inside y
 - **Offline 2026–2035 festival auto-switch** (`Asia/Kolkata` IST by default, or `local` timezone) covering **15 festivals** including **10-day Ganeshotsav**, **Day 1–9 Sharad Navratri rotation**, **Rath Yatra 3-deity switcher**, **Dhanteras**, **Diwali**, **Dev Deepawali**, and **Vishwakarma Puja** — with one-click **Keep Mine** and **Festival Preview Picker**.
 - **Light Aarti Diya** toggle + optional muted-by-default synthesized brass **ghanti** bell (Web Audio API, zero MP3s).
 - **Optional Coding Milestone Mode** (`deityCorner.codingMilestones`): gentle stretch & prasad reminder on Git commit or after 60 minutes.
-- **Custom Local Artwork Override:** drop `<deity-id>.png` / `.jpg` / `.webp` into `deityCorner.customMediaFolder` to display personal temple/family artwork.
+- **Custom Local Artwork & Layered 3D Sprites:**
+  - Drop `<deity-id>.png` / `.jpg` / `.webp` into `deityCorner.customMediaFolder`, **or**
+  - Drop layered 3D PNG/WebP sprites into `media/deities/<id>/` (or `<customMediaFolder>/<id>/`): `base.webp`, `head.webp`, `eyes-open.webp`, `eyes-wink.webp`, `pupils.webp`, `arm-offer.webp`, `vahan.webp` (or a single `portrait-3d.webp` / `portrait-3d.png`) — rendered in a real `perspective: 700px; transform-style: preserve-3d;` parallax stage with distinct `translateZ` depths!
+  - Without custom rasters, all 56 deities render with **sculpted 3D clay/vinyl-style SVG shading** (multi-stop radial/linear gradients, metallic gold highlights, AO/rim filters, glossy dual-catchlight eyes, cheek blush glow, idle blink, and dynamic diya front light).
 - **Theme Harmony & Accessibility:** uses `--vscode-*` variables (Light, Dark, High-Contrast) and honors `prefers-reduced-motion` plus a manual calm toggle.
 
 ## Project Structure

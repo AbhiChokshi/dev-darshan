@@ -1,4 +1,5 @@
-// Deity Corner Webview controller — vanilla JS, Web Animations API, offline WebAudio ghanti bell.
+// Deity Corner Webview controller — 3D parallax stage, layered PNG/WebP sprites,
+// 3D-shaded SVG fallback, natural idle blink, dynamic diya light, smooth 5-step offering sequence.
 (function () {
   const vscode = acquireVsCodeApi();
   const Art = window.DeitySvgArt;
@@ -16,7 +17,6 @@
     return Boolean(osReduced || (state && state.reducedMotion));
   }
 
-  // Synthesizes a soft, dignified brass temple ghanti chime (zero external MP3 files).
   function playGhanti() {
     if (!state || !state.soundEnabled) return;
     try {
@@ -25,8 +25,7 @@
       if (!audioCtx) audioCtx = new AC();
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       const now = audioCtx.currentTime;
-      const freqs = [528, 1056, 1584];
-      freqs.forEach((f, idx) => {
+      [528, 1056, 1584].forEach((f, idx) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
@@ -54,8 +53,7 @@
       .filter((d) => {
         if (activeCategory !== 'All' && d.category !== activeCategory) return false;
         if (!q) return true;
-        const hay = [d.name, d.vahan, d.category, ...d.offerings.map((o) => o.name)].join(' ').toLowerCase();
-        return hay.includes(q);
+        return [d.name, d.vahan, d.category, ...d.offerings.map((o) => o.name)].join(' ').toLowerCase().includes(q);
       })
       .sort((a, b) => {
         const fa = favSet.has(a.id) ? 1 : 0;
@@ -83,7 +81,6 @@
 
   function renderFestivalPicker() {
     const sel = $('dcFestSelect');
-    const current = state.festivalPreview || '';
     if (sel.options.length === 0) {
       const autoOpt = document.createElement('option');
       autoOpt.value = '';
@@ -96,7 +93,7 @@
         sel.appendChild(opt);
       }
     }
-    sel.value = current;
+    sel.value = state.festivalPreview || '';
   }
 
   function renderFestivalDecor() {
@@ -117,10 +114,7 @@
     shrine.classList.add(fest.themeClass);
     overlay.innerHTML = Art.renderFestivalOverlaySvg(fest.id);
     banner.classList.remove('dc-hidden');
-
-    const dayLabel = active.dayNumber ? ` · Day ${active.dayNumber}` : '';
-    const previewLabel = active.isPreview ? ' (Preview)' : '';
-    $('dcFestTitle').textContent = `${fest.name}${dayLabel}${previewLabel}`;
+    $('dcFestTitle').textContent = `${fest.name}${active.dayNumber ? ` · Day ${active.dayNumber}` : ''}${active.isPreview ? ' (Preview)' : ''}`;
     $('dcFestSub').textContent = `Special: ${fest.specialOffering}`;
 
     const keepBtn = $('dcKeepChosen');
@@ -129,8 +123,7 @@
 
     switcher.innerHTML = '';
     if (fest.deities.length > 1) {
-      const showList = fest.deities.slice(0, 4);
-      for (const id of showList) {
+      for (const id of fest.deities.slice(0, 4)) {
         const d = state.deities.find((x) => x.id === id);
         if (!d) continue;
         const b = document.createElement('button');
@@ -140,6 +133,42 @@
         b.addEventListener('click', () => vscode.postMessage({ type: 'selectDeity', id: d.id }));
         switcher.appendChild(b);
       }
+    }
+  }
+
+  // Priority 1: layered 3D PNG/WebP sprites -> single 3D override -> Priority 2: 3D-shaded SVG fallback.
+  function renderPortrait(deity) {
+    const portrait = $('dcPortrait');
+    portrait.textContent = '';
+    const asset3d = state.media && state.media.assets3d && state.media.assets3d[deity.id];
+    const customUri = state.media && state.media.deities && state.media.deities[deity.id];
+    const isCustomRaster = customUri && /\.(png|jpe?g|webp)(\?|$)/i.test(customUri);
+
+    if (asset3d && asset3d.mode === 'layered') {
+      const stack = document.createElement('div');
+      stack.className = 'dc-layer-stack';
+      const order = ['base', 'head', 'eyes-open', 'eyes-wink', 'pupils', 'arm-offer', 'vahan'];
+      for (const name of order) {
+        if (!asset3d.layers[name]) continue;
+        const img = document.createElement('img');
+        img.src = asset3d.layers[name];
+        img.alt = name === 'base' ? deity.name : '';
+        img.className = `dc-layer dc-layer-${name}`;
+        stack.appendChild(img);
+      }
+      portrait.appendChild(stack);
+    } else if (asset3d && asset3d.mode === 'single3d') {
+      const img = document.createElement('img');
+      img.src = asset3d.uri;
+      img.alt = deity.name;
+      portrait.appendChild(img);
+    } else if (isCustomRaster) {
+      const img = document.createElement('img');
+      img.src = customUri;
+      img.alt = deity.name;
+      portrait.appendChild(img);
+    } else {
+      portrait.innerHTML = Art.renderDeitySvg(deity);
     }
   }
 
@@ -153,21 +182,10 @@
     favBtn.textContent = isFav ? '★' : '☆';
     favBtn.classList.toggle('fav', isFav);
 
-    const portrait = $('dcPortrait');
-    const customUri = state.media && state.media.deities && state.media.deities[deity.id];
-    const isCustomRaster = customUri && /\.(png|jpe?g|webp)(\?|$)/i.test(customUri);
-    // Prefer inline SVG for animatable eyes/wink unless the user provided a custom raster photo!
-    if (isCustomRaster) {
-      portrait.textContent = '';
-      const img = document.createElement('img');
-      img.src = customUri;
-      img.alt = deity.name;
-      portrait.appendChild(img);
-    } else {
-      portrait.innerHTML = Art.renderDeitySvg(deity);
-    }
+    renderPortrait(deity);
 
     $('dcDiyaCorner').classList.toggle('dc-diya-lit', Boolean(state.diyaLit));
+    $('dcPortraitStage').classList.toggle('dc-stage-lit', Boolean(state.diyaLit));
     $('dcDiyaBtn').classList.toggle('active', Boolean(state.diyaLit));
     $('dcSoundBtn').classList.toggle('active', Boolean(state.soundEnabled));
     $('dcSoundBtn').textContent = state.soundEnabled ? '🔔 Bell' : '🔇 Bell';
@@ -179,20 +197,17 @@
 
     const offWrap = $('dcOfferings');
     offWrap.innerHTML = '';
-    deity.offerings.forEach((off, idx) => {
+    deity.offerings.forEach((off) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'dc-offer-btn';
       btn.title = `Offer ${off.name}`;
       btn.innerHTML = `<span class="dc-offer-icon">${Art.renderOfferingSvg(off.iconKey)}</span><span>${off.name}</span>`;
       btn.addEventListener('click', () => runOfferingSequence(deity, off));
-      if (idx === 0) btn.dataset.primary = '1';
       offWrap.appendChild(btn);
     });
 
-    if (!$('dcBlessing').textContent) {
-      $('dcBlessing').textContent = deity.blessing;
-    }
+    if (!$('dcBlessing').textContent) $('dcBlessing').textContent = deity.blessing;
   }
 
   function renderDeityList() {
@@ -214,7 +229,7 @@
     }
   }
 
-  function spawnPetals() {
+  function spawnPetalsAndSparkles() {
     if (isReducedMotion()) return;
     const host = $('dcPetals');
     const colors = ['#f59e0b', '#fb923c', '#facc15', '#f472b6'];
@@ -227,10 +242,25 @@
       p.animate(
         [
           { transform: 'translate(0, 0) rotate(0deg)', opacity: 0.95 },
-          { transform: `translate(${(Math.random() - 0.5) * 32}px, 145px) rotate(${160 + i * 25}deg)`, opacity: 0 },
+          { transform: `translate(${(Math.random() - 0.5) * 32}px, 155px) rotate(${170 + i * 24}deg)`, opacity: 0 },
         ],
-        { duration: 1500 + i * 120, easing: 'ease-out', fill: 'forwards' },
+        { duration: 1550 + i * 110, easing: 'ease-out', fill: 'forwards' },
       ).onfinish = () => p.remove();
+    }
+    for (let i = 0; i < 10; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'dc-sparkle';
+      sp.style.left = `${30 + Math.random() * 40}%`;
+      sp.style.bottom = `${18 + Math.random() * 14}px`;
+      host.appendChild(sp);
+      sp.animate(
+        [
+          { transform: 'translate(0, 0) scale(0.4)', opacity: 0.2 },
+          { transform: `translate(${(Math.random() - 0.5) * 64}px, ${-36 - Math.random() * 48}px) scale(1.25)`, opacity: 1 },
+          { transform: `translate(${(Math.random() - 0.5) * 80}px, ${-64 - Math.random() * 54}px) scale(0.2)`, opacity: 0 },
+        ],
+        { duration: 950 + i * 80, easing: 'ease-out', fill: 'forwards' },
+      ).onfinish = () => sp.remove();
     }
   }
 
@@ -238,7 +268,7 @@
     return new Promise((r) => setTimeout(r, isReducedMotion() ? Math.min(250, ms) : ms));
   }
 
-  // 5-step gentle, heartwarming, lore-accurate bhakti offering sequence.
+  // Smooth 3D offering sequence (rise onto brass thali -> glance L -> pause -> glance R -> wink+blush -> accept/aura).
   async function runOfferingSequence(deity, offering) {
     if (animBusy) return;
     animBusy = true;
@@ -248,47 +278,48 @@
     const blessing = $('dcBlessing');
     const vahan = $('dcVahanBadge');
 
-    // Step 1: Offering glides smoothly onto the brass/lotus thali with marigold petals.
+    // Step 1: Prasad rises in 3D (translateZ + scale) onto the brass thali with golden sparkles.
     fly.innerHTML = Art.renderOfferingSvg(offering.iconKey);
     fly.style.opacity = '1';
     aura.classList.add('show');
-    spawnPetals();
+    spawnPetalsAndSparkles();
     playGhanti();
     if (!isReducedMotion() && fly.animate) {
       fly.animate(
         [
-          { transform: 'translate(-50%, 26px) scale(0.8)', opacity: 0.2 },
-          { transform: 'translate(-50%, -2px) scale(1.06)', opacity: 1 },
-          { transform: 'translate(-50%, 0px) scale(1)', opacity: 1 },
+          { transform: 'translate(-50%, 28px) translateZ(10px) scale(0.72)', opacity: 0.15 },
+          { transform: 'translate(-50%, -4px) translateZ(56px) scale(1.1)', opacity: 1 },
+          { transform: 'translate(-50%, 0px) translateZ(48px) scale(1)', opacity: 1 },
         ],
-        { duration: 550, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
+        { duration: 600, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
       );
     }
-    blessing.textContent = `${offering.name} placed on the thali...`;
-    await wait(600);
+    blessing.textContent = `${offering.name} rises gently onto the brass thali...`;
+    await wait(650);
 
-    // Step 2: Playful gentle glance left, then right.
+    // Step 2: Pupils shift smoothly left, pause, then shift right.
     portrait.classList.add('dc-glance-left');
-    await wait(420);
+    await wait(430);
     portrait.classList.remove('dc-glance-left');
+    await wait(160);
     portrait.classList.add('dc-glance-right');
-    await wait(420);
+    await wait(430);
     portrait.classList.remove('dc-glance-right');
 
-    // Step 3: Warm affectionate smile / wink.
+    // Step 3: Warm affectionate wink + soft cheek blush glow.
     portrait.classList.add('dc-wink');
-    await wait(460);
+    await wait(520);
 
-    // Step 4: Lore-accurate acceptance (reverent glow & nod for flowers/jal/leaves/diya; happy savor for sweets/drinks).
+    // Step 4: Forward head tilt & lore-accurate acceptance + vahan hop in its own layer.
     if (offering.kind === 'reverent') {
       portrait.classList.add('dc-reverent-accept');
       if (!isReducedMotion() && fly.animate) {
         fly.animate(
           [
-            { transform: 'translate(-50%, 0px) scale(1)', opacity: 1 },
-            { transform: 'translate(-50%, -22px) scale(1.1)', opacity: 0 },
+            { transform: 'translate(-50%, 0px) translateZ(48px) scale(1)', opacity: 1 },
+            { transform: 'translate(-50%, -26px) translateZ(58px) scale(1.15)', opacity: 0 },
           ],
-          { duration: 680, easing: 'ease-out', fill: 'forwards' },
+          { duration: 720, easing: 'ease-out', fill: 'forwards' },
         );
       }
     } else {
@@ -297,26 +328,55 @@
       if (!isReducedMotion() && fly.animate) {
         fly.animate(
           [
-            { transform: 'translate(-50%, 0px) scale(1)', opacity: 1 },
-            { transform: 'translate(-50%, -30px) scale(0.7)', opacity: 0 },
+            { transform: 'translate(-50%, 0px) translateZ(48px) scale(1)', opacity: 1 },
+            { transform: 'translate(-50%, -44px) translateZ(34px) scale(0.55)', opacity: 0 },
           ],
-          { duration: 680, easing: 'ease-in-out', fill: 'forwards' },
+          { duration: 720, easing: 'ease-in-out', fill: 'forwards' },
         );
       }
     }
-    await wait(700);
+    await wait(760);
 
-    // Step 5: Warm one-line blessing toast & increment offering counter.
+    // Step 5: One-line blessing toast & increment counter.
     blessing.textContent = deity.blessing;
     vscode.postMessage({ type: 'offerPrasad', id: deity.id, offering: offering.name });
 
-    await wait(450);
+    await wait(460);
     portrait.classList.remove('dc-wink', 'dc-happy-accept', 'dc-reverent-accept');
     vahan.classList.remove('dc-vahan-hop');
     aura.classList.remove('show');
     fly.style.opacity = '0';
     animBusy = false;
   }
+
+  // Gentle mouse-move 3D parallax tilt (clamped to +-9 deg).
+  const stage = $('dcPortraitStage');
+  const rig = $('dc3DRig');
+  stage.addEventListener('pointermove', (ev) => {
+    if (isReducedMotion()) return;
+    const rect = stage.getBoundingClientRect();
+    const nx = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+    const ny = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
+    rig.style.setProperty('--tilt-y', `${(nx * 9).toFixed(2)}deg`);
+    rig.style.setProperty('--tilt-x', `${(-ny * 7.5).toFixed(2)}deg`);
+  });
+  stage.addEventListener('pointerleave', () => {
+    rig.style.setProperty('--tilt-y', '0deg');
+    rig.style.setProperty('--tilt-x', '0deg');
+  });
+
+  // Occasional natural idle blink every ~4.5–7.5 seconds.
+  function scheduleBlink() {
+    setTimeout(() => {
+      if (!animBusy && !isReducedMotion()) {
+        const p = $('dcPortrait');
+        p.classList.add('dc-blink');
+        setTimeout(() => p.classList.remove('dc-blink'), 170);
+      }
+      scheduleBlink();
+    }, 4500 + Math.random() * 3000);
+  }
+  scheduleBlink();
 
   function stepSelection(delta) {
     const list = filteredDeities();
@@ -360,14 +420,8 @@
     const d = currentDeity();
     if (d) vscode.postMessage({ type: 'toggleFavorite', id: d.id });
   });
-  $('dcDiyaCorner').addEventListener('click', () => {
-    playGhanti();
-    vscode.postMessage({ type: 'toggleDiya' });
-  });
-  $('dcDiyaBtn').addEventListener('click', () => {
-    playGhanti();
-    vscode.postMessage({ type: 'toggleDiya' });
-  });
+  $('dcDiyaCorner').addEventListener('click', () => { playGhanti(); vscode.postMessage({ type: 'toggleDiya' }); });
+  $('dcDiyaBtn').addEventListener('click', () => { playGhanti(); vscode.postMessage({ type: 'toggleDiya' }); });
   $('dcSoundBtn').addEventListener('click', () => vscode.postMessage({ type: 'toggleSound' }));
   $('dcMotionBtn').addEventListener('click', () => vscode.postMessage({ type: 'toggleMotion' }));
   $('dcMilestoneDismiss').addEventListener('click', () => vscode.postMessage({ type: 'dismissMilestone' }));

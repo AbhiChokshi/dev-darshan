@@ -1,48 +1,139 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 165" role="img" aria-label="Subhadra Mata">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 170" role="img" aria-label="Subhadra Mata">
       <defs>
-        <linearGradient id="bg-subhadra-mata" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#163D24"/><stop offset="100%" stop-color="#2D6B3E"/>
-        </linearGradient>
-        <radialGradient id="halo-subhadra-mata" cx="50%" cy="44%" r="44%">
-          <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.78"/>
-          <stop offset="55%" stop-color="#FEF08A" stop-opacity="0.24"/>
-          <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <rect width="200" height="165" rx="14" fill="url(#bg-subhadra-mata)"/>
-      <path d="M18 165 V48 Q100 2 182 48 V165" fill="none" stroke="#FEF08A" stroke-width="2.4" opacity="0.55"/>
-      <circle cx="100" cy="70" r="62" fill="url(#halo-subhadra-mata)" class="dc-halo"/>
-      <circle cx="100" cy="70" r="36" fill="none" stroke="#FEF08A" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.65"/>
-      <g transform="translate(152 78)"><ellipse cx="0" cy="0" rx="5" ry="7" fill="#F472B6" stroke="#FEF08A" stroke-width="0.9"/><ellipse cx="-5" cy="1" rx="3.5" ry="5.5" transform="rotate(-24 -5 1)" fill="#F9A8D4"/><ellipse cx="5" cy="1" rx="3.5" ry="5.5" transform="rotate(24 5 1)" fill="#F9A8D4"/></g>
-      <g class="dc-head-group">
-        <path d="M60 148 Q66 108 100 104 Q134 108 140 148 Z" fill="#15803D" stroke="#FEF08A" stroke-width="2"/>
-        <ellipse cx="100" cy="76" rx="28" ry="24" fill="#F4C430" stroke="#FEF08A" stroke-width="1.6"/>
-        <g>
-      <path d="M82 59 L86 45 L94 49 L100 35 L106 49 L114 45 L118 59 Z" fill="#FEF08A" stroke="#92400E" stroke-width="1.1"/>
-      <circle cx="100" cy="48" r="2.8" fill="#DC2626" stroke="#FEF9C3" stroke-width="0.8"/>
-      <circle cx="91" cy="54" r="1.8" fill="#0EA5E9"/>
-      <circle cx="109" cy="54" r="1.8" fill="#0EA5E9"/>
+      <linearGradient id="bg-subhadra-mata" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#11301c"/>
+        <stop offset="55%" stop-color="#163D24"/>
+        <stop offset="100%" stop-color="#2D6B3E"/>
+      </linearGradient>
+      <radialGradient id="vign-subhadra-mata" cx="50%" cy="46%" r="68%">
+        <stop offset="48%" stop-color="#000000" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="0.46"/>
+      </radialGradient>
+      <radialGradient id="halo-subhadra-mata" cx="50%" cy="42%" r="46%">
+        <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.82"/>
+        <stop offset="32%" stop-color="#FEF08A" stop-opacity="0.62"/>
+        <stop offset="68%" stop-color="#FEF08A" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="skin-subhadra-mata" cx="36%" cy="30%" r="68%">
+        <stop offset="0%" stop-color="#f9db85"/>
+        <stop offset="48%" stop-color="#F4C430"/>
+        <stop offset="86%" stop-color="#d9a72c"/>
+        <stop offset="100%" stop-color="#b58b27"/>
+      </radialGradient>
+      <radialGradient id="earL-subhadra-mata" cx="35%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#f9db85"/>
+        <stop offset="65%" stop-color="#F4C430"/>
+        <stop offset="100%" stop-color="#b58b27"/>
+      </radialGradient>
+      <radialGradient id="earR-subhadra-mata" cx="65%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#f9db85"/>
+        <stop offset="65%" stop-color="#F4C430"/>
+        <stop offset="100%" stop-color="#b58b27"/>
+      </radialGradient>
+      <linearGradient id="robe-subhadra-mata" x1="0.15" y1="0" x2="0.85" y2="1">
+        <stop offset="0%" stop-color="#57a473"/>
+        <stop offset="42%" stop-color="#15803D"/>
+        <stop offset="100%" stop-color="#194e2c"/>
+      </linearGradient>
+      <linearGradient id="gold-subhadra-mata" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FFFBEB"/>
+        <stop offset="28%" stop-color="#fce055"/>
+        <stop offset="62%" stop-color="#FEF08A"/>
+        <stop offset="100%" stop-color="#b48946"/>
+      </linearGradient>
+      <radialGradient id="iris-subhadra-mata" cx="38%" cy="32%" r="66%">
+        <stop offset="0%" stop-color="#4B3B5C"/>
+        <stop offset="55%" stop-color="#1A1328"/>
+        <stop offset="100%" stop-color="#050308"/>
+      </radialGradient>
+      <radialGradient id="blush-subhadra-mata" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FB7185" stop-opacity="0.65"/>
+        <stop offset="100%" stop-color="#FB7185" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="petalFront-subhadra-mata" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FCE7F3"/>
+        <stop offset="45%" stop-color="#F9A8D4"/>
+        <stop offset="100%" stop-color="#BE185D"/>
+      </linearGradient>
+      <linearGradient id="petalBack-subhadra-mata" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#F9A8D4"/>
+        <stop offset="100%" stop-color="#831843"/>
+      </linearGradient>
+      <filter id="ao-subhadra-mata" x="-28%" y="-28%" width="156%" height="156%">
+        <feDropShadow dx="0" dy="3.2" stdDeviation="3.4" flood-color="#0A0410" flood-opacity="0.48"/>
+      </filter>
+      <filter id="soft-subhadra-mata" x="-24%" y="-24%" width="148%" height="148%">
+        <feDropShadow dx="0" dy="1.8" stdDeviation="1.8" flood-color="#0A0410" flood-opacity="0.36"/>
+      </filter>
+      <filter id="rim-subhadra-mata" x="-35%" y="-35%" width="170%" height="170%">
+        <feGaussianBlur stdDeviation="2.6" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+      <rect width="200" height="170" rx="14" fill="url(#bg-subhadra-mata)"/>
+      <rect width="200" height="170" rx="14" fill="url(#vign-subhadra-mata)"/>
+      <!-- Soft studio bokeh spheres -->
+      <circle cx="30" cy="34" r="14" fill="#FEF08A" opacity="0.12"/>
+      <circle cx="170" cy="40" r="18" fill="#FEF08A" opacity="0.1"/>
+      <circle cx="42" cy="116" r="10" fill="#FFFFFF" opacity="0.06"/>
+      <circle cx="164" cy="122" r="12" fill="#FEF08A" opacity="0.09"/>
+      <!-- Sculpted metallic temple arch -->
+      <path d="M16 170 V50 Q100 1 184 50 V170" fill="none" stroke="url(#gold-subhadra-mata)" stroke-width="3" opacity="0.72"/>
+      <path d="M22 170 V54 Q100 10 178 54 V170" fill="none" stroke="#FFFBEB" stroke-width="0.9" opacity="0.32"/>
+      <!-- Warm studio rim-light halo -->
+      <circle cx="100" cy="70" r="66" fill="url(#halo-subhadra-mata)" class="dc-halo"/>
+      <circle cx="100" cy="70" r="38" fill="none" stroke="#FEF08A" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.68"/>
+      <g filter="url(#soft-subhadra-mata)" transform="translate(155 78)"><ellipse cx="0" cy="0" rx="5.5" ry="7.5" fill="url(#petalFront-subhadra-mata)"/><ellipse cx="-5.5" cy="1.5" rx="3.8" ry="6" transform="rotate(-24 -5.5 1.5)" fill="url(#petalBack-subhadra-mata)"/><ellipse cx="5.5" cy="1.5" rx="3.8" ry="6" transform="rotate(24 5.5 1.5)" fill="url(#petalBack-subhadra-mata)"/></g>
+      
+        <g filter="url(#ao-subhadra-mata)">
+          <path d="M56 148 Q62 104 100 100 Q138 104 144 148 Z" fill="url(#robe-subhadra-mata)" stroke="url(#gold-subhadra-mata)" stroke-width="2.2"/>
+          <path d="M72 118 Q100 132 128 118" fill="none" stroke="url(#gold-subhadra-mata)" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <g class="dc-head-group" filter="url(#ao-subhadra-mata)">
+          <ellipse cx="100" cy="75" rx="30" ry="25.5" fill="url(#skin-subhadra-mata)" stroke="url(#gold-subhadra-mata)" stroke-width="1.6"/>
+          <g filter="url(#ao-subhadra-mata)">
+      <path d="M81 58 L85 45 L92 40 L100 33 L108 40 L115 45 L119 58 Z" fill="url(#gold-subhadra-mata)" stroke="#78350F" stroke-width="1.1"/>
+      <path d="M88 53 L96 39" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
+      <path d="M82 57 Q100 51.5 118 57" fill="none" stroke="#FFFBEB" stroke-width="1.1" opacity="0.65"/>
+      <circle cx="100" cy="45" r="3.4" fill="#DC2626" stroke="#FFFBEB" stroke-width="0.9"/>
+      <circle cx="99" cy="44" r="0.9" fill="#FCA5A5"/>
+      <circle cx="90" cy="51.5" r="2" fill="#FEF08A" stroke="#FFFBEB" stroke-width="0.6"/>
+      <circle cx="110" cy="51.5" r="2" fill="#FEF08A" stroke="#FFFBEB" stroke-width="0.6"/>
     </g>
-        <circle cx="100" cy="63" r="2.6" fill="#DC2626" stroke="#FEF08A" stroke-width="0.8"/>
-        <g class="dc-eyes">
-      <ellipse cx="92.5" cy="75" rx="4.8" ry="5.2" fill="#FFFFFF"/>
-      <ellipse cx="107.5" cy="75" rx="4.8" ry="5.2" fill="#FFFFFF"/>
-      <g class="dc-pupils">
-        <circle cx="92.5" cy="75" r="2.4" fill="#1E1B2E"/>
-        <circle cx="107.5" cy="75" r="2.4" fill="#1E1B2E"/>
-        <circle cx="91.6" cy="74.2" r="0.8" fill="#FFFFFF"/>
-        <circle cx="106.6" cy="74.2" r="0.8" fill="#FFFFFF"/>
+          <circle cx="100" cy="62" r="2.9" fill="#DC2626" stroke="url(#gold-subhadra-mata)" stroke-width="1"/><circle cx="99.2" cy="61.1" r="0.7" fill="#FCA5A5"/>
+          <g class="dc-cheeks">
+        <ellipse cx="88.5" cy="80.2" rx="5.2" ry="3.2" fill="url(#blush-subhadra-mata)"/>
+        <ellipse cx="111.5" cy="80.2" rx="5.2" ry="3.2" fill="url(#blush-subhadra-mata)"/>
       </g>
-      <path class="dc-wink-lid" d="M104 75 Q107.5 71.5 111 75" fill="none" stroke="#1E1B2E" stroke-width="2" stroke-linecap="round" opacity="0"/>
-    </g>
-        <path class="dc-mouth" d="M84 86 Q100 97 116 86" fill="none" stroke="#EF4444" stroke-width="3.2" stroke-linecap="round"/></g>
-      <!-- Lotus seat base -->
-      <g transform="translate(100 148)">
-        <ellipse cx="0" cy="4" rx="46" ry="8" fill="#BE185D" opacity="0.7"/>
-        <ellipse cx="-26" cy="2" rx="13" ry="6" fill="#F472B6"/>
-        <ellipse cx="26" cy="2" rx="13" ry="6" fill="#F472B6"/>
-        <ellipse cx="-13" cy="0" rx="14" ry="7" fill="#F9A8D4"/>
-        <ellipse cx="13" cy="0" rx="14" ry="7" fill="#F9A8D4"/>
-        <ellipse cx="0" cy="-1" rx="15" ry="7" fill="#FBCFE8"/>
+      <g class="dc-eyes">
+        <path d="M88 65.9 Q92.5 63.800000000000004 96.5 66.2" fill="none" stroke="#2D1B2E" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M103.5 66.2 Q107.5 63.800000000000004 112 65.9" fill="none" stroke="#2D1B2E" stroke-width="1.4" stroke-linecap="round"/>
+        <g class="dc-eye-open">
+          <ellipse cx="92.5" cy="74" rx="5.2" ry="5.8" fill="#FFFFFF" stroke="rgba(45,27,46,0.22)" stroke-width="0.6"/>
+          <ellipse cx="107.5" cy="74" rx="5.2" ry="5.8" fill="#FFFFFF" stroke="rgba(45,27,46,0.22)" stroke-width="0.6"/>
+          <g class="dc-pupils">
+            <circle cx="92.5" cy="74" r="2.8" fill="url(#iris-subhadra-mata)"/>
+            <circle cx="91.7" cy="73" r="1.176" fill="#FFFFFF"/>
+            <circle cx="93.3" cy="74.9" r="0.5599999999999999" fill="#FFFFFF" opacity="0.8"/>
+            <circle cx="107.5" cy="74" r="2.8" fill="url(#iris-subhadra-mata)"/>
+            <circle cx="106.7" cy="73" r="1.176" fill="#FFFFFF"/>
+            <circle cx="108.3" cy="74.9" r="0.5599999999999999" fill="#FFFFFF" opacity="0.8"/>
+          </g>
+        </g>
+        <path class="dc-blink-lid" d="M88.5 74.4 Q92.5 77.6 96.5 74.4 M103.5 74.4 Q107.5 77.6 111.5 74.4" fill="none" stroke="#1E1B2E" stroke-width="2" stroke-linecap="round" opacity="0"/>
+        <path class="dc-wink-lid" d="M103.4 74.2 Q107.5 69.8 111.6 74.2" fill="none" stroke="#1E1B2E" stroke-width="2.2" stroke-linecap="round" opacity="0"/>
+      </g>
+          <path class="dc-mouth" d="M84 87 Q100 98 116 87" fill="none" stroke="#EF4444" stroke-width="3.6" stroke-linecap="round"/>
+        </g>
+      <!-- Volumetric 3D Lotus Pedestal -->
+      <g filter="url(#ao-subhadra-mata)" transform="translate(100 144)">
+        <ellipse cx="0" cy="7" rx="50" ry="9" fill="#0F0516" opacity="0.45"/>
+        <ellipse cx="-29" cy="3" rx="15" ry="7" fill="url(#petalBack-subhadra-mata)"/>
+        <ellipse cx="29" cy="3" rx="15" ry="7" fill="url(#petalBack-subhadra-mata)"/>
+        <ellipse cx="-14" cy="1" rx="16" ry="8" fill="url(#petalFront-subhadra-mata)"/>
+        <ellipse cx="14" cy="1" rx="16" ry="8" fill="url(#petalFront-subhadra-mata)"/>
+        <ellipse cx="0" cy="-1" rx="17" ry="8" fill="url(#petalFront-subhadra-mata)"/>
+        <ellipse cx="0" cy="-3" rx="10" ry="2.2" fill="#FFFBEB" opacity="0.35"/>
       </g>
     </svg>

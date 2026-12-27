@@ -90,10 +90,16 @@ test('offline 2026-2035 festival table covers every year and rotates Navratri Da
   assert.deepEqual(preview.festival.deities, ['jagannath-bhagwan', 'balram-ji', 'subhadra-mata']);
 });
 
-test('all generated offline SVG assets exist on disk with zero empty files', () => {
+test('all generated offline SVG assets exist on disk with 3D shading and blink/wink layers', () => {
   for (const d of DEITIES) {
     const dp = path.join(root, 'media', 'deities', `${d.id}.svg`);
-    assert.ok(fs.existsSync(dp) && fs.readFileSync(dp, 'utf8').includes('<svg'), `Missing deity SVG: ${dp}`);
+    assert.ok(fs.existsSync(dp), `Missing deity SVG: ${dp}`);
+    const svg = fs.readFileSync(dp, 'utf8');
+    assert.ok(svg.includes('<svg'), `Invalid SVG: ${dp}`);
+    assert.ok(svg.includes('<radialGradient') && svg.includes('<linearGradient'), `Missing 3D gradients: ${d.id}`);
+    assert.ok(svg.includes('<filter'), `Missing AO/rim filter: ${d.id}`);
+    assert.ok(svg.includes('dc-blink-lid') && svg.includes('dc-wink-lid'), `Missing blink/wink lids: ${d.id}`);
+    assert.ok(svg.includes('dc-cheeks'), `Missing blush layer: ${d.id}`);
     const vp = path.join(root, 'media', 'vahans', `${d.vahanKey}.svg`);
     assert.ok(fs.existsSync(vp) && fs.readFileSync(vp, 'utf8').includes('<svg'), `Missing vahan SVG: ${vp}`);
     for (const o of d.offerings) {

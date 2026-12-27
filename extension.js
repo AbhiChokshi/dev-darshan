@@ -6,19 +6,46 @@ const path = require('path');
 const { CATEGORIES, DEITIES, getDeityById } = require('./data/deities');
 const { FESTIVALS, getDatePartsInTz, resolveActiveFestival } = require('./data/festivals');
 
-const CUSTOM_EXTS = ['.png', '.jpg', '.jpeg', '.webp'];
+const CUSTOM_EXTS = ['.webp', '.png', '.jpg', '.jpeg'];
+const LAYER_NAMES = ['base', 'head', 'eyes-open', 'eyes-wink', 'pupils', 'arm-offer', 'vahan'];
 
-function findCustomDeityPhoto(folder, deityId) {
-  if (!folder || !deityId) return '';
-  if (!/^[a-z0-9-]+$/.test(deityId)) return '';
-  const absFolder = path.resolve(folder);
-  for (const ext of CUSTOM_EXTS) {
-    const candidate = path.join(absFolder, `${deityId}${ext}`);
-    if (candidate.startsWith(absFolder + path.sep) && fs.existsSync(candidate)) {
-      return candidate;
+function findInDirs(dirs, relNames) {
+  for (const dir of dirs) {
+    if (!dir) continue;
+    const abs = path.resolve(dir);
+    for (const rel of relNames) {
+      const candidate = path.join(abs, rel);
+      if (candidate.startsWith(abs + path.sep) && fs.existsSync(candidate)) {
+        return candidate;
+      }
     }
   }
   return '';
+}
+
+function findCustomDeityPhoto(folder, deityId) {
+  if (!folder || !deityId || !/^[a-z0-9-]+$/.test(deityId)) return '';
+  return findInDirs([folder], CUSTOM_EXTS.map((ext) => `${deityId}${ext}`));
+}
+
+function resolveDeity3DAssets(searchDirs, deityId, toUri) {
+  if (!deityId || !/^[a-z0-9-]+$/.test(deityId)) return null;
+  const subDirs = searchDirs.filter(Boolean).map((d) => path.join(path.resolve(d), deityId));
+  // Check layered 3D sprites first (base.webp, head.webp, eyes-open.webp, ...).
+  const layers = {};
+  for (const name of LAYER_NAMES) {
+    const hit = findInDirs(subDirs, [`${name}.webp`, `${name}.png`]);
+    if (hit) layers[name] = toUri(hit);
+  }
+  if (Object.keys(layers).length > 0) {
+    return { mode: 'layered', layers };
+  }
+  // Check single 3D override (portrait-3d.webp / portrait-3d.png inside <id>/).
+  const single = findInDirs(subDirs, ['portrait-3d.webp', 'portrait-3d.png']);
+  if (single) {
+    return { mode: 'single3d', uri: toUri(single) };
+  }
+  return null;
 }
 
 function escapeHtml(text) {
@@ -166,17 +193,21 @@ class DeityCornerController {
         <button id="dcNext" class="dc-icon-btn" type="button" title="Next deity" aria-label="Next deity">›</button>
       </div>
 
-      <div class="dc-portrait-stage">
-        <div id="dcPetals" class="dc-petals" aria-hidden="true"></div>
-        <div id="dcAuraBurst" class="dc-aura-burst" aria-hidden="true"></div>
-        <div id="dcPortrait" class="dc-portrait"></div>
-        <div id="dcThali" class="dc-thali" aria-hidden="true">
-          <div class="dc-thali-plate"></div>
-          <div id="dcFlyingOffering" class="dc-flying-offering"></div>
-        </div>
-        <div id="dcDiyaCorner" class="dc-diya-corner" title="Click to toggle Aarti diya">
-          <div class="dc-diya-flame"></div>
-          <div class="dc-diya-bowl"></div>
+      <div id="dcPortraitStage" class="dc-portrait-stage">
+        <div id="dc3DRig" class="dc-3d-rig">
+          <div id="dcPetals" class="dc-petals" aria-hidden="true"></div>
+          <div id="dcAuraBurst" class="dc-aura-burst" aria-hidden="true"></div>
+          <div id="dcPortrait" class="dc-portrait"></div>
+          <div class="dc-diya-light" aria-hidden="true"></div>
+          <div id="dcThali" class="dc-thali" aria-hidden="true">
+            <div class="dc-thali-plate"></div>
+            <div class="dc-thali-inner"></div>
+            <div id="dcFlyingOffering" class="dc-flying-offering"></div>
+          </div>
+          <div id="dcDiyaCorner" class="dc-diya-corner" title="Click to toggle Aarti diya">
+            <div class="dc-diya-flame"></div>
+            <div class="dc-diya-bowl"></div>
+          </div>
         </div>
       </div>
 
@@ -248,17 +279,23 @@ class DeityCornerController {
   }
 
   buildMediaMap() {
-    if (!this.view) return { deities: {}, vahans: {}, offerings: {}, festivals: {} };
+    if (!this.view) return { deities: {}, assets3d: {}, vahans: {}, offerings: {}, festivals: {} };
     const wv = this.view.webview;
     const customFolder = this.getConfig().customMediaFolder;
+    const builtInDeitiesDir = path.join(this.context.extensionPath, 'media', 'deities');
+    const search3dDirs = [customFolder, builtInDeitiesDir];
+    const toUri = (p) => wv.asWebviewUri(vscode.Uri.file(p)).toString();
     const deities = {};
+    const assets3d = {};
     for (const d of DEITIES) {
+      const layered = resolveDeity3DAssets(search3dDirs, d.id, toUri);
+      if (layered) assets3d[d.id] = layered;
       const customPath = findCustomDeityPhoto(customFolder, d.id);
       if (customPath) {
-        deities[d.id] = wv.asWebviewUri(vscode.Uri.file(customPath)).toString();
+        deities[d.id] = toUri(customPath);
       } else {
-        const svgPath = path.join(this.context.extensionPath, 'media', 'deities', `${d.id}.svg`);
-        if (fs.existsSync(svgPath)) deities[d.id] = wv.asWebviewUri(vscode.Uri.file(svgPath)).toString();
+        const svgPath = path.join(builtInDeitiesDir, `${d.id}.svg`);
+        if (fs.existsSync(svgPath)) deities[d.id] = toUri(svgPath);
       }
     }
     const loadDir = (sub) => {
@@ -267,13 +304,14 @@ class DeityCornerController {
       if (!fs.existsSync(dir)) return map;
       for (const file of fs.readdirSync(dir)) {
         if (file.endsWith('.svg')) {
-          map[path.basename(file, '.svg')] = wv.asWebviewUri(vscode.Uri.file(path.join(dir, file))).toString();
+          map[path.basename(file, '.svg')] = toUri(path.join(dir, file));
         }
       }
       return map;
     };
     return {
       deities,
+      assets3d,
       vahans: loadDir('vahans'),
       offerings: loadDir('offerings'),
       festivals: loadDir('festivals'),
@@ -456,4 +494,4 @@ function activate(context) {
   context.subscriptions.push({ dispose: () => clearInterval(milestoneTimer) });
 }
 
-module.exports = { activate, deactivate: () => {}, findCustomDeityPhoto };
+module.exports = { activate, deactivate: () => {}, findCustomDeityPhoto, resolveDeity3DAssets };

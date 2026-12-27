@@ -1,55 +1,148 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 165" role="img" aria-label="Shani Dev">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 170" role="img" aria-label="Shani Dev">
       <defs>
-        <linearGradient id="bg-shani-dev" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0B1120"/><stop offset="100%" stop-color="#1E2A4A"/>
-        </linearGradient>
-        <radialGradient id="halo-shani-dev" cx="50%" cy="44%" r="44%">
-          <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.78"/>
-          <stop offset="55%" stop-color="#93C5FD" stop-opacity="0.24"/>
-          <stop offset="100%" stop-color="#93C5FD" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <rect width="200" height="165" rx="14" fill="url(#bg-shani-dev)"/>
-      <path d="M18 165 V48 Q100 2 182 48 V165" fill="none" stroke="#60A5FA" stroke-width="2.4" opacity="0.55"/>
-      <circle cx="100" cy="70" r="62" fill="url(#halo-shani-dev)" class="dc-halo"/>
-      <circle cx="100" cy="70" r="36" fill="none" stroke="#93C5FD" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.65"/>
-      <g transform="translate(152 78)"><ellipse cx="0" cy="0" rx="5" ry="7" fill="#F472B6" stroke="#60A5FA" stroke-width="0.9"/><ellipse cx="-5" cy="1" rx="3.5" ry="5.5" transform="rotate(-24 -5 1)" fill="#F9A8D4"/><ellipse cx="5" cy="1" rx="3.5" ry="5.5" transform="rotate(24 5 1)" fill="#F9A8D4"/></g>
-      <g class="dc-head-group">
-        <path d="M56 148 Q62 102 100 99 Q138 102 144 148 Z" fill="#1E293B" stroke="#60A5FA" stroke-width="1.8"/>
-        <path d="M74 104 Q100 124 126 104" fill="none" stroke="#60A5FA" stroke-width="2.5"/>
-        <path d="M78 108 Q100 130 122 108" fill="none" stroke="#F9A8D4" stroke-width="1.8" stroke-dasharray="3 2"/>
-        <rect x="93" y="90" width="14" height="12" rx="4" fill="#5E7299"/>
-        
-        <circle cx="100" cy="74" r="21" fill="#5E7299" stroke="rgba(0,0,0,0.16)" stroke-width="1"/>
-        
-        
-        <g>
-        <path d="M82 61 L85 48 L92 38 L100 31 L108 38 L115 48 L118 61 Z" fill="#60A5FA" stroke="#92400E" stroke-width="1.1"/>
-        <circle cx="100" cy="47" r="3.2" fill="#DC2626" stroke="#FFF8DC" stroke-width="0.8"/>
-        <circle cx="91" cy="54" r="2" fill="#93C5FD"/>
-        <circle cx="109" cy="54" r="2" fill="#93C5FD"/>
-      </g>
-        <ellipse cx="100" cy="66" rx="5" ry="2.2" fill="#FEF3C7"/><circle cx="100" cy="68" r="1.5" fill="#DC2626"/>
-        <g class="dc-eyes">
-      <ellipse cx="92.5" cy="73" rx="3.2" ry="2.5" fill="#FFFFFF"/>
-      <ellipse cx="107.5" cy="73" rx="3.2" ry="2.5" fill="#FFFFFF"/>
-      <g class="dc-pupils">
-        <circle cx="92.5" cy="73" r="1.7" fill="#1E1B2E"/>
-        <circle cx="107.5" cy="73" r="1.7" fill="#1E1B2E"/>
-        <circle cx="91.6" cy="72.2" r="0.8" fill="#FFFFFF"/>
-        <circle cx="106.6" cy="72.2" r="0.8" fill="#FFFFFF"/>
-      </g>
-      <path class="dc-wink-lid" d="M104 73 Q107.5 69.5 111 73" fill="none" stroke="#1E1B2E" stroke-width="2" stroke-linecap="round" opacity="0"/>
+      <linearGradient id="bg-shani-dev" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#090d19"/>
+        <stop offset="55%" stop-color="#0B1120"/>
+        <stop offset="100%" stop-color="#1E2A4A"/>
+      </linearGradient>
+      <radialGradient id="vign-shani-dev" cx="50%" cy="46%" r="68%">
+        <stop offset="48%" stop-color="#000000" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="0.46"/>
+      </radialGradient>
+      <radialGradient id="halo-shani-dev" cx="50%" cy="42%" r="46%">
+        <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.82"/>
+        <stop offset="32%" stop-color="#93C5FD" stop-opacity="0.62"/>
+        <stop offset="68%" stop-color="#93C5FD" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#93C5FD" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="skin-shani-dev" cx="36%" cy="30%" r="68%">
+        <stop offset="0%" stop-color="#a6aebf"/>
+        <stop offset="48%" stop-color="#5E7299"/>
+        <stop offset="86%" stop-color="#5e6482"/>
+        <stop offset="100%" stop-color="#52556c"/>
+      </radialGradient>
+      <radialGradient id="earL-shani-dev" cx="35%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#a6aebf"/>
+        <stop offset="65%" stop-color="#5E7299"/>
+        <stop offset="100%" stop-color="#52556c"/>
+      </radialGradient>
+      <radialGradient id="earR-shani-dev" cx="65%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#a6aebf"/>
+        <stop offset="65%" stop-color="#5E7299"/>
+        <stop offset="100%" stop-color="#52556c"/>
+      </radialGradient>
+      <linearGradient id="robe-shani-dev" x1="0.15" y1="0" x2="0.85" y2="1">
+        <stop offset="0%" stop-color="#5d6572"/>
+        <stop offset="42%" stop-color="#1E293B"/>
+        <stop offset="100%" stop-color="#1e1c2b"/>
+      </linearGradient>
+      <linearGradient id="gold-shani-dev" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FFFBEB"/>
+        <stop offset="28%" stop-color="#a5b793"/>
+        <stop offset="62%" stop-color="#60A5FA"/>
+        <stop offset="100%" stop-color="#6d6779"/>
+      </linearGradient>
+      <radialGradient id="iris-shani-dev" cx="38%" cy="32%" r="66%">
+        <stop offset="0%" stop-color="#4B3B5C"/>
+        <stop offset="55%" stop-color="#1A1328"/>
+        <stop offset="100%" stop-color="#050308"/>
+      </radialGradient>
+      <radialGradient id="blush-shani-dev" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FB7185" stop-opacity="0.65"/>
+        <stop offset="100%" stop-color="#FB7185" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="petalFront-shani-dev" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FCE7F3"/>
+        <stop offset="45%" stop-color="#F9A8D4"/>
+        <stop offset="100%" stop-color="#BE185D"/>
+      </linearGradient>
+      <linearGradient id="petalBack-shani-dev" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#F9A8D4"/>
+        <stop offset="100%" stop-color="#831843"/>
+      </linearGradient>
+      <filter id="ao-shani-dev" x="-28%" y="-28%" width="156%" height="156%">
+        <feDropShadow dx="0" dy="3.2" stdDeviation="3.4" flood-color="#0A0410" flood-opacity="0.48"/>
+      </filter>
+      <filter id="soft-shani-dev" x="-24%" y="-24%" width="148%" height="148%">
+        <feDropShadow dx="0" dy="1.8" stdDeviation="1.8" flood-color="#0A0410" flood-opacity="0.36"/>
+      </filter>
+      <filter id="rim-shani-dev" x="-35%" y="-35%" width="170%" height="170%">
+        <feGaussianBlur stdDeviation="2.6" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+      <rect width="200" height="170" rx="14" fill="url(#bg-shani-dev)"/>
+      <rect width="200" height="170" rx="14" fill="url(#vign-shani-dev)"/>
+      <!-- Soft studio bokeh spheres -->
+      <circle cx="30" cy="34" r="14" fill="#93C5FD" opacity="0.12"/>
+      <circle cx="170" cy="40" r="18" fill="#93C5FD" opacity="0.1"/>
+      <circle cx="42" cy="116" r="10" fill="#FFFFFF" opacity="0.06"/>
+      <circle cx="164" cy="122" r="12" fill="#93C5FD" opacity="0.09"/>
+      <!-- Sculpted metallic temple arch -->
+      <path d="M16 170 V50 Q100 1 184 50 V170" fill="none" stroke="url(#gold-shani-dev)" stroke-width="3" opacity="0.72"/>
+      <path d="M22 170 V54 Q100 10 178 54 V170" fill="none" stroke="#FFFBEB" stroke-width="0.9" opacity="0.32"/>
+      <!-- Warm studio rim-light halo -->
+      <circle cx="100" cy="70" r="66" fill="url(#halo-shani-dev)" class="dc-halo"/>
+      <circle cx="100" cy="70" r="38" fill="none" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.68"/>
+      <g filter="url(#soft-shani-dev)" transform="translate(155 78)"><ellipse cx="0" cy="0" rx="5.5" ry="7.5" fill="url(#petalFront-shani-dev)"/><ellipse cx="-5.5" cy="1.5" rx="3.8" ry="6" transform="rotate(-24 -5.5 1.5)" fill="url(#petalBack-shani-dev)"/><ellipse cx="5.5" cy="1.5" rx="3.8" ry="6" transform="rotate(24 5.5 1.5)" fill="url(#petalBack-shani-dev)"/></g>
+      
+        <g filter="url(#ao-shani-dev)">
+          <path d="M52 148 Q58 100 100 96 Q142 100 148 148 Z" fill="url(#robe-shani-dev)" stroke="url(#gold-shani-dev)" stroke-width="2"/>
+          <path d="M72 104 Q100 125 128 104" fill="none" stroke="url(#gold-shani-dev)" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M76 110 Q100 132 124 110" fill="none" stroke="#F9A8D4" stroke-width="2" stroke-dasharray="3.2 2"/>
+          <circle cx="66" cy="128" r="7" fill="url(#skin-shani-dev)"/>
+          <circle cx="134" cy="128" r="7" fill="url(#skin-shani-dev)"/>
+          <rect x="92" y="88" width="16" height="14" rx="6" fill="url(#skin-shani-dev)"/>
+        </g>
+        <g class="dc-head-group" filter="url(#ao-shani-dev)">
+          
+          
+          <ellipse cx="100" cy="73" rx="22.5" ry="22" fill="url(#skin-shani-dev)"/>
+          <ellipse cx="94" cy="62" rx="9" ry="5" fill="#FFFFFF" opacity="0.18"/>
+          
+          <g filter="url(#ao-shani-dev)">
+      <path d="M81 60 L85 47 L92 36 L100 29 L108 36 L115 47 L119 60 Z" fill="url(#gold-shani-dev)" stroke="#78350F" stroke-width="1.1"/>
+      <path d="M88 55 L96 35" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
+      <path d="M82 59 Q100 53.5 118 59" fill="none" stroke="#FFFBEB" stroke-width="1.1" opacity="0.65"/>
+      <circle cx="100" cy="47" r="3.4" fill="#DC2626" stroke="#FFFBEB" stroke-width="0.9"/>
+      <circle cx="99" cy="46" r="0.9" fill="#FCA5A5"/>
+      <circle cx="90" cy="53.5" r="2" fill="#93C5FD" stroke="#FFFBEB" stroke-width="0.6"/>
+      <circle cx="110" cy="53.5" r="2" fill="#93C5FD" stroke="#FFFBEB" stroke-width="0.6"/>
     </g>
-        
-        <path class="dc-mouth" d="M93 83 Q100 88 107 83" fill="none" stroke="#991B1B" stroke-width="1.8" stroke-linecap="round"/></g>
-      <!-- Lotus seat base -->
-      <g transform="translate(100 148)">
-        <ellipse cx="0" cy="4" rx="46" ry="8" fill="#BE185D" opacity="0.7"/>
-        <ellipse cx="-26" cy="2" rx="13" ry="6" fill="#F472B6"/>
-        <ellipse cx="26" cy="2" rx="13" ry="6" fill="#F472B6"/>
-        <ellipse cx="-13" cy="0" rx="14" ry="7" fill="#F9A8D4"/>
-        <ellipse cx="13" cy="0" rx="14" ry="7" fill="#F9A8D4"/>
-        <ellipse cx="0" cy="-1" rx="15" ry="7" fill="#FBCFE8"/>
+          <g filter="url(#soft-shani-dev)"><ellipse cx="100" cy="65" rx="5.2" ry="2.4" fill="#FEF3C7"/><circle cx="100" cy="67.1" r="1.6" fill="#DC2626"/></g>
+          <g class="dc-cheeks">
+        <ellipse cx="88.5" cy="78.2" rx="5.2" ry="3.2" fill="url(#blush-shani-dev)"/>
+        <ellipse cx="111.5" cy="78.2" rx="5.2" ry="3.2" fill="url(#blush-shani-dev)"/>
+      </g>
+      <g class="dc-eyes">
+        <path d="M88 66.5 Q92.5 64.39999999999999 96.5 66.8" fill="none" stroke="#2D1B2E" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M103.5 66.8 Q107.5 64.39999999999999 112 66.5" fill="none" stroke="#2D1B2E" stroke-width="1.4" stroke-linecap="round"/>
+        <g class="dc-eye-open">
+          <ellipse cx="92.5" cy="72" rx="3.8" ry="3.2" fill="#FFFFFF" stroke="rgba(45,27,46,0.22)" stroke-width="0.6"/>
+          <ellipse cx="107.5" cy="72" rx="3.8" ry="3.2" fill="#FFFFFF" stroke="rgba(45,27,46,0.22)" stroke-width="0.6"/>
+          <g class="dc-pupils">
+            <circle cx="92.5" cy="72" r="2.15" fill="url(#iris-shani-dev)"/>
+            <circle cx="91.7" cy="71" r="0.9029999999999999" fill="#FFFFFF"/>
+            <circle cx="93.3" cy="72.9" r="0.43" fill="#FFFFFF" opacity="0.8"/>
+            <circle cx="107.5" cy="72" r="2.15" fill="url(#iris-shani-dev)"/>
+            <circle cx="106.7" cy="71" r="0.9029999999999999" fill="#FFFFFF"/>
+            <circle cx="108.3" cy="72.9" r="0.43" fill="#FFFFFF" opacity="0.8"/>
+          </g>
+        </g>
+        <path class="dc-blink-lid" d="M88.5 72.4 Q92.5 75.6 96.5 72.4 M103.5 72.4 Q107.5 75.6 111.5 72.4" fill="none" stroke="#1E1B2E" stroke-width="2" stroke-linecap="round" opacity="0"/>
+        <path class="dc-wink-lid" d="M103.4 72.2 Q107.5 67.8 111.6 72.2" fill="none" stroke="#1E1B2E" stroke-width="2.2" stroke-linecap="round" opacity="0"/>
+      </g>
+          
+          <path class="dc-mouth" d="M93 84 Q100 89.5 107 84" fill="none" stroke="#9F1239" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      <!-- Volumetric 3D Lotus Pedestal -->
+      <g filter="url(#ao-shani-dev)" transform="translate(100 144)">
+        <ellipse cx="0" cy="7" rx="50" ry="9" fill="#0F0516" opacity="0.45"/>
+        <ellipse cx="-29" cy="3" rx="15" ry="7" fill="url(#petalBack-shani-dev)"/>
+        <ellipse cx="29" cy="3" rx="15" ry="7" fill="url(#petalBack-shani-dev)"/>
+        <ellipse cx="-14" cy="1" rx="16" ry="8" fill="url(#petalFront-shani-dev)"/>
+        <ellipse cx="14" cy="1" rx="16" ry="8" fill="url(#petalFront-shani-dev)"/>
+        <ellipse cx="0" cy="-1" rx="17" ry="8" fill="url(#petalFront-shani-dev)"/>
+        <ellipse cx="0" cy="-3" rx="10" ry="2.2" fill="#FFFBEB" opacity="0.35"/>
       </g>
     </svg>
