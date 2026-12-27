@@ -72,16 +72,16 @@ function createSharedAssets() {
     cr.beginPath(); cr.arc(x, y, rad * 1.1, 0, Math.PI * 2); cr.fill();
   }
 
-  // 2. Silk zari weave (subtle neutral diamond weave + golden border band multiplied by garment color)
+  // 2. Silk zari weave (warm muted silk base + antique gold border band multiplied by garment color — never blows out!)
   const [zmC, zm] = makeCanvas(128, 128);
   const [zrC, zr] = makeCanvas(128, 128);
-  zm.fillStyle = '#f3f1ed';
+  zm.fillStyle = '#d8d0c2';
   zm.fillRect(0, 0, 128, 128);
-  zr.fillStyle = '#c0c0c0';
+  zr.fillStyle = '#c8c8c8';
   zr.fillRect(0, 0, 128, 128);
-  zm.strokeStyle = 'rgba(255, 224, 130, 0.36)';
+  zm.strokeStyle = 'rgba(218, 175, 55, 0.34)';
   zm.lineWidth = 1.4;
-  zr.strokeStyle = '#686868';
+  zr.strokeStyle = '#6c6c6c';
   zr.lineWidth = 1.4;
   for (let y = 0; y < 128; y += 16) {
     for (let x = 0; x < 128; x += 16) {
@@ -89,9 +89,9 @@ function createSharedAssets() {
       zr.beginPath(); zr.moveTo(x + 8, y); zr.lineTo(x + 16, y + 8); zr.lineTo(x + 8, y + 16); zr.lineTo(x, y + 8); zr.closePath(); zr.stroke();
     }
   }
-  zm.fillStyle = 'rgba(244, 196, 48, 0.45)';
+  zm.fillStyle = 'rgba(207, 160, 38, 0.52)';
   zm.fillRect(0, 114, 128, 14);
-  zr.fillStyle = '#505050';
+  zr.fillStyle = '#525252';
   zr.fillRect(0, 114, 128, 14);
 
   // 3. Hammered brass dimples (thali, diya, kalash, bells)
@@ -157,27 +157,27 @@ function createSharedAssets() {
     eyeIrisWide: new THREE.MeshPhysicalMaterial({ color: 0x111111, roughness: 0.12, clearcoat: 0.9 }),
     eyeCatch: new THREE.MeshBasicMaterial({ color: 0xffffff }),
     lash: new THREE.MeshBasicMaterial({ color: 0x2b1810 }),
-    brass: new THREE.MeshPhysicalMaterial({ color: BRASS, metalness: 0.88, roughness: 0.34, bumpMap: brassBump, bumpScale: 0.006, roughnessMap: brassRough }),
-    gold: new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: 0.90, roughness: 0.26, bumpMap: goldBump, bumpScale: 0.004, roughnessMap: goldRough, clearcoat: 0.25 }),
-    silver: new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, metalness: 0.88, roughness: 0.24, bumpMap: goldBump, bumpScale: 0.003 }),
-    ruby: new THREE.MeshPhysicalMaterial({ color: 0xdc2626, roughness: 0.12, metalness: 0.2, clearcoat: 1 }),
-    emerald: new THREE.MeshPhysicalMaterial({ color: 0x059669, roughness: 0.14, metalness: 0.2, clearcoat: 1 }),
-    wood: new THREE.MeshPhysicalMaterial({ color: 0x8b4513, roughness: 0.65, bumpMap: clayBump, bumpScale: 0.005 }),
-    clay: new THREE.MeshPhysicalMaterial({ color: 0xc24f1f, roughness: 0.66, bumpMap: clayBump, bumpScale: 0.008 }),
-    ivory: new THREE.MeshPhysicalMaterial({ color: 0xfffbeb, roughness: 0.34, clearcoat: 0.2 }),
-    leafGreen: new THREE.MeshPhysicalMaterial({ color: 0x16a34a, roughness: 0.48, clearcoat: 0.2 }),
-    darkLeaf: new THREE.MeshPhysicalMaterial({ color: 0x15803d, roughness: 0.54 }),
-    lotusPink: new THREE.MeshPhysicalMaterial({ color: 0xe86c96, roughness: 0.46, clearcoat: 0.18 }),
-    lotusLight: new THREE.MeshPhysicalMaterial({ color: 0xf8a6c1, roughness: 0.44, clearcoat: 0.2 }),
-    lotusWhite: new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.44, clearcoat: 0.18 }),
-    lotusBlue: new THREE.MeshPhysicalMaterial({ color: 0x3b82f6, roughness: 0.42, clearcoat: 0.22 }),
-    darkHair: new THREE.MeshPhysicalMaterial({ color: 0x221b22, roughness: 0.72, bumpMap: goldBump, bumpScale: 0.004 }),
-    whiteBeard: new THREE.MeshPhysicalMaterial({ color: 0xf1f5f9, roughness: 0.76, bumpMap: clayBump, bumpScale: 0.004 }),
-    // Selective HDR emissive materials (> 1.12 luminance so ONLY halo, flame & aashirvad mandala bloom!)
-    flameOuter: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xf97316).multiplyScalar(1.9), toneMapped: false, transparent: true, opacity: 0.92 }),
-    flameInner: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfffbeb).multiplyScalar(2.4), toneMapped: false }),
-    haloGlow: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffd54f).multiplyScalar(1.38), toneMapped: false }),
-    mandalaGlow: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffe082).multiplyScalar(1.95), toneMapped: false, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }),
+    brass: new THREE.MeshPhysicalMaterial({ color: 0xb8841e, metalness: 0.78, roughness: 0.38, bumpMap: brassBump, bumpScale: 0.008, roughnessMap: brassRough }),
+    gold: new THREE.MeshPhysicalMaterial({ color: 0xcfa026, metalness: 0.78, roughness: 0.34, bumpMap: goldBump, bumpScale: 0.005, roughnessMap: goldRough, clearcoat: 0.18 }),
+    silver: new THREE.MeshPhysicalMaterial({ color: 0xb8c4d4, metalness: 0.76, roughness: 0.34, bumpMap: goldBump, bumpScale: 0.004 }),
+    ruby: new THREE.MeshPhysicalMaterial({ color: 0xb91c1c, roughness: 0.16, metalness: 0.15, clearcoat: 0.85 }),
+    emerald: new THREE.MeshPhysicalMaterial({ color: 0x047857, roughness: 0.18, metalness: 0.15, clearcoat: 0.85 }),
+    wood: new THREE.MeshPhysicalMaterial({ color: 0x7c3e18, roughness: 0.68, bumpMap: clayBump, bumpScale: 0.006 }),
+    clay: new THREE.MeshPhysicalMaterial({ color: 0xb44619, roughness: 0.70, bumpMap: clayBump, bumpScale: 0.008 }),
+    ivory: new THREE.MeshPhysicalMaterial({ color: 0xefe7d6, roughness: 0.44, clearcoat: 0.12 }),
+    leafGreen: new THREE.MeshPhysicalMaterial({ color: 0x16a34a, roughness: 0.50, clearcoat: 0.15 }),
+    darkLeaf: new THREE.MeshPhysicalMaterial({ color: 0x14532d, roughness: 0.56 }),
+    lotusPink: new THREE.MeshPhysicalMaterial({ color: 0xd95884, roughness: 0.50, clearcoat: 0.12 }),
+    lotusLight: new THREE.MeshPhysicalMaterial({ color: 0xea8bab, roughness: 0.48, clearcoat: 0.14 }),
+    lotusWhite: new THREE.MeshPhysicalMaterial({ color: 0xe5dfd5, roughness: 0.48, clearcoat: 0.12 }),
+    lotusBlue: new THREE.MeshPhysicalMaterial({ color: 0x2563eb, roughness: 0.46, clearcoat: 0.18 }),
+    darkHair: new THREE.MeshPhysicalMaterial({ color: 0x1d161d, roughness: 0.76, bumpMap: goldBump, bumpScale: 0.005 }),
+    whiteBeard: new THREE.MeshPhysicalMaterial({ color: 0xddd6c9, roughness: 0.82, bumpMap: clayBump, bumpScale: 0.006 }),
+    // Selective HDR emissive materials (> 1.38 threshold so ONLY diya flame, halo & expanding ring glow subtly!)
+    flameOuter: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xf59e0b).multiplyScalar(1.48), toneMapped: false, transparent: true, opacity: 0.92 }),
+    flameInner: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff3c4).multiplyScalar(1.88), toneMapped: false }),
+    haloGlow: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc845).multiplyScalar(1.22), toneMapped: false }),
+    mandalaGlow: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffd54f).multiplyScalar(1.62), toneMapped: false, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }),
   };
 
   return {
@@ -217,11 +217,11 @@ function createSharedAssets() {
         sheenRoughness: 0.55,
       });
     },
-    makeGoldMat(hex = GOLD) {
+    makeGoldMat(hex = 0xcfa026) {
       return new THREE.MeshPhysicalMaterial({
         color: hex,
-        metalness: 0.90,
-        roughness: 0.26,
+        metalness: 0.78,
+        roughness: 0.34,
         bumpMap: goldBump,
         bumpScale: 0.004,
         roughnessMap: goldRough,
@@ -263,22 +263,44 @@ function disposeOwnedSubtree(root, shared) {
 }
 
 function makeBackdropTexture(bgTop, bgBot, aura) {
-  const [canvas, ctx] = makeCanvas(256, 192);
-  const g = ctx.createLinearGradient(0, 0, 0, 192);
-  g.addColorStop(0, bgTop || '#341628');
-  g.addColorStop(1, bgBot || '#6a2636');
+  const [canvas, ctx] = makeCanvas(512, 384);
+  const g = ctx.createLinearGradient(0, 0, 0, 384);
+  g.addColorStop(0, '#14080f');
+  g.addColorStop(0.28, bgTop || '#2e1022');
+  g.addColorStop(1, bgBot || '#4e1928');
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 256, 192);
-  const rg = ctx.createRadialGradient(128, 86, 10, 128, 86, 118);
-  rg.addColorStop(0, `${aura || '#ffd166'}52`);
-  rg.addColorStop(0.55, `${aura || '#ffd166'}14`);
+  ctx.fillRect(0, 0, 512, 384);
+
+  // Subtle divine sunburst rays radiating behind the sanctum deity
+  ctx.save();
+  ctx.translate(264, 152);
+  for (let i = 0; i < 16; i++) {
+    ctx.rotate(Math.PI / 8);
+    ctx.fillStyle = 'rgba(255, 210, 95, 0.055)';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-10, -240);
+    ctx.lineTo(10, -240);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Warm sacred sanctum halo glow behind deity (rich & deep, never washed out)
+  const rg = ctx.createRadialGradient(264, 152, 16, 264, 152, 195);
+  rg.addColorStop(0, `${aura || '#ffca4b'}48`);
+  rg.addColorStop(0.42, `${aura || '#ffca4b'}1a`);
   rg.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = rg;
-  ctx.fillRect(0, 0, 256, 192);
-  ctx.fillStyle = 'rgba(255,244,200,0.08)';
-  for (const [x, y, r] of [[34, 42, 18], [220, 52, 22], [58, 152, 14], [210, 140, 16]]) {
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-  }
+  ctx.fillRect(0, 0, 512, 384);
+
+  // Deep temple vignette for strong godly contrast
+  const vig = ctx.createRadialGradient(256, 192, 95, 256, 192, 320);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(8, 3, 6, 0.58)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, 512, 384);
+
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -629,10 +651,11 @@ function buildDeityHands(spec, skinMat, goldMat, shared) {
     const isUpper = slot === 'upper';
     const shoulderPivot = new THREE.Group();
     shoulderPivot.position.set(
-      side * (isUpper ? 0.36 : 0.40),
-      isUpper ? 0.14 : 0.06,
-      isUpper ? -0.10 : 0.02,
+      side * (isUpper ? 0.37 : 0.42),
+      isUpper ? 0.16 : 0.09,
+      isUpper ? -0.06 : 0.12,
     );
+    shoulderPivot.scale.setScalar(1.14);
 
     const elbowPivot = new THREE.Group();
     elbowPivot.position.set(0, -0.26, 0);
@@ -745,11 +768,15 @@ function buildCrown(crownStyle, goldMat, shared) {
     const band = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.022, 8, 26), shared.mat.clay);
     band.rotation.x = Math.PI / 2; band.position.y = 0.03; g.add(band);
     if (crownStyle === 'jata-moon-ganga') {
-      const moon = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.022, 8, 16, Math.PI * 1.25), shared.mat.silver);
-      moon.position.set(0.24, 0.22, 0.12); moon.rotation.z = -0.65; g.add(moon);
+      for (let i = 0; i < 3; i++) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.28 - i * 0.06, 0.032, 8, 22), shared.mat.darkHair);
+        ring.rotation.x = Math.PI / 2; ring.position.y = 0.11 + i * 0.11; g.add(ring);
+      }
+      const moon = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.024, 8, 18, Math.PI * 1.25), shared.mat.silver);
+      moon.position.set(0.25, 0.24, 0.15); moon.rotation.z = -0.65; g.add(moon);
       const ganga = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
         new THREE.Vector3(0.04, 0.46, 0.04), new THREE.Vector3(0.14, 0.36, 0.18), new THREE.Vector3(0.30, 0.18, 0.22),
-      ]), 12, 0.022, 8, false), new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, roughness: 0.15, clearcoat: 1 }));
+      ]), 12, 0.024, 8, false), new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, roughness: 0.18, clearcoat: 0.8 }));
       g.add(ganga);
     }
     return g;
@@ -896,9 +923,9 @@ function buildDeitySculpt(deity, shared) {
 
   const root = new THREE.Group();
   // Selective HDR golden halo ring (glows gently with UnrealBloomPass!)
-  const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.69, 0.026, 10, 48), shared.mat.haloGlow);
+  const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.016, 10, 56), shared.mat.haloGlow);
   haloRing.position.set(0, 0.54, -0.44);
-  const auraMat = new THREE.MeshBasicMaterial({ color: deity.visual.aura || 0xffd166, transparent: true, opacity: 0.22, depthWrite: false });
+  const auraMat = new THREE.MeshBasicMaterial({ color: deity.visual.aura || 0xffc845, transparent: true, opacity: 0.16, depthWrite: false });
   const auraDisc = new THREE.Mesh(new THREE.CircleGeometry(0.66, 36), auraMat);
   auraDisc.position.set(0, 0.54, -0.46);
   root.add(auraDisc, haloRing);
@@ -1078,20 +1105,23 @@ function buildVahan3D(vahanKey, shared) {
     g.add(eyes, tail, bell); g.rotation.y = 0.42; return g;
   }
   if (vahanKey === 'nandi' || vahanKey === 'kamadhenu') {
-    const white = shared.makeSkinMat('#f8fafc');
-    const body = new THREE.Mesh(shared.geo.sphereUnit, white);
+    // Soft warm stone-cream tone so Nandi never blows out white under diya light!
+    const cream = shared.makeSkinMat('#cdc5b8');
+    const body = new THREE.Mesh(shared.geo.sphereUnit, cream);
     body.scale.set(0.19, 0.16, 0.26); body.position.y = 0.15; body.castShadow = true;
-    const drape = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.26), shared.makeGarmentMat(0xc2410c, GOLD));
+    const drape = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.26), shared.makeGarmentMat(0x9a2a10, GOLD));
     drape.position.set(0, 0.22, -0.02);
-    const head = new THREE.Mesh(shared.geo.sphereLow, white);
+    const head = new THREE.Mesh(shared.geo.sphereLow, cream);
     head.scale.setScalar(0.132); head.position.set(0.04, 0.29, 0.22);
     g.add(body, drape, head);
     for (const s of [-1, 1]) {
-      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.14, 8), shared.mat.gold);
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.14, 8), shared.mat.brass);
       horn.position.set(0.04 + s * 0.09, 0.41, 0.18); horn.rotation.z = s * -0.42; g.add(horn);
     }
     const eyes = new THREE.Group(); eyes.position.set(0.04, 0.31, 0.33); addEyes(eyes, 0.055, 0, 0);
-    g.add(eyes); g.rotation.y = 0.48; return g;
+    const bell = new THREE.Mesh(shared.geo.sphereLow, shared.mat.brass);
+    bell.scale.setScalar(0.036); bell.position.set(0.04, 0.18, 0.26);
+    g.add(eyes, bell); g.rotation.y = 0.48; return g;
   }
   if (vahanKey === 'mayura') {
     const blue = shared.makeSkinMat('#1d4ed8');
@@ -1137,9 +1167,9 @@ function buildVahan3D(vahanKey, shared) {
     return g;
   }
   const palette = {
-    simha: '#eab308', tiger: '#ea580c', uluka: '#f5f5f4', garuda: '#d97706', crow: '#334155',
-    hamsa: '#f8fafc', elephant: '#f1f5f9', makara: '#0d9488', kurma: '#0f766e', antelope: '#c2956b',
-    ram: '#f59e0b', horse: '#f8fafc', mongoose: '#a16207', gardabha: '#94a3b8', sheshnag: '#475569',
+    simha: '#d49a18', tiger: '#d94e0c', uluka: '#cbc4b8', garuda: '#c26b0c', crow: '#334155',
+    hamsa: '#d5dce6', elephant: '#cbd2dc', makara: '#0d7a70', kurma: '#0f625c', antelope: '#a87c54',
+    ram: '#d98a0c', horse: '#d4cfc7', mongoose: '#8b5509', gardabha: '#7c8899', sheshnag: '#475569',
   };
   const mat = shared.makeSkinMat(palette[vahanKey] || '#eab308');
   const body = new THREE.Mesh(shared.geo.sphereUnit, mat);
@@ -1252,7 +1282,7 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(dpr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 0.88;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -1266,18 +1296,18 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
   container.appendChild(canvas);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x22101a);
+  scene.background = new THREE.Color(0x14080f);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture;
-  scene.environmentIntensity = 0.62;
+  scene.environmentIntensity = 0.34;
 
   const camera = new THREE.PerspectiveCamera(34, 4 / 3, 0.1, 25);
   camera.position.set(0, 0.34, 4.92);
   camera.lookAt(0, 0.02, 0);
 
-  // Subtle selective bloom — threshold 1.12 keeps faces natural & un-bloomed!
+  // Subtle selective bloom — threshold 1.38 keeps faces, ivory robes & white vahans crisp & rich!
   const initW = Math.max(120, Math.floor(container.clientWidth || 240));
   const initH = Math.max(90, Math.floor(container.clientHeight || initW * 0.75));
   const composerTarget = new THREE.WebGLRenderTarget(initW, initH, {
@@ -1288,13 +1318,13 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
   composer.setPixelRatio(dpr);
   composer.setSize(initW, initH);
   composer.addPass(new RenderPass(scene, camera));
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(initW, initH), 0.28, 0.40, 1.12);
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(initW, initH), 0.14, 0.34, 1.38);
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
 
-  // Lighting
-  scene.add(new THREE.HemisphereLight(0xfff7ed, 0x3b2318, 0.44));
-  const keyLight = new THREE.DirectionalLight(0xfff3de, 1.62);
+  // Balanced sanctum studio lighting — diya gently warms front without blowing out Nandi/Hamsa!
+  scene.add(new THREE.HemisphereLight(0xfff1dc, 0x2b1710, 0.24));
+  const keyLight = new THREE.DirectionalLight(0xffedd5, 1.15);
   keyLight.position.set(2.4, 3.6, 3.2);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(512, 512);
@@ -1303,29 +1333,47 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
   keyLight.shadow.normalBias = 0.03; keyLight.shadow.bias = -0.0005; keyLight.shadow.radius = 3;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xffd166, 0.95);
+  const rimLight = new THREE.DirectionalLight(0xffc845, 0.72);
   rimLight.position.set(-1.9, 2.0, -2.5);
   scene.add(rimLight);
 
-  const diyaLight = new THREE.PointLight(0xffb74d, 3.2, 6.5, 2);
-  diyaLight.position.set(-1.12, -0.45, 1.05);
+  const diyaLight = new THREE.PointLight(0xffa726, 0.62, 4.2, 1.6);
+  diyaLight.position.set(-1.35, -0.22, 1.48);
   scene.add(diyaLight);
 
   // Shared asset bank (persists across all 56 deity switches!)
   const shared = createSharedAssets();
 
+  // Full-bleed sanctum backdrop (zero brown border strip!)
   const backdropMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const backdropMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.3), backdropMat);
-  backdropMesh.position.set(0, 0.08, -1.08);
-  const arch = new THREE.Mesh(new THREE.TorusGeometry(1.50, 0.036, 10, 48, Math.PI), shared.mat.gold);
+  const backdropMesh = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 5.4), backdropMat);
+  backdropMesh.position.set(0, 0.08, -1.18);
+
+  // Carved antique-brass sanctum arch with tiny hanging temple bells
+  const archGroup = new THREE.Group();
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.042, 12, 56, Math.PI), shared.mat.brass);
   arch.position.set(0, 0.04, -0.82);
+  archGroup.add(arch);
+  for (const s of [-1, 1]) {
+    const bell = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.11, 14), shared.mat.gold);
+    bell.position.set(s * 1.18, 0.88, -0.78);
+    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 6), shared.mat.brass);
+    chain.position.set(s * 1.18, 1.0, -0.78);
+    archGroup.add(bell, chain);
+  }
   const pedestal = buildLotusPedestal(shared); pedestal.position.set(0.10, -0.66, 0);
   const thali = buildBrassThali(shared); thali.position.set(0.10, -0.82, 0.88);
   const diya = buildDiyaMesh(shared); diya.group.position.set(-1.26, -0.82, 0.82);
-  const mandalaRing = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.25, 32), shared.mat.mandalaGlow);
-  mandalaRing.position.set(0.46, 0.14, 0.44);
+
+  // Delicate expanding concentric golden blessing wave (BEHIND deity so face is never obscured!)
+  const waveGroup = new THREE.Group();
+  waveGroup.position.set(0.10, 0.24, -0.18);
+  const ringInner = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.272, 64), shared.mat.mandalaGlow);
+  const ringOuter = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.34, 64), shared.mat.mandalaGlow);
+  waveGroup.add(ringInner, ringOuter);
+
   const sparkles = buildSparkles();
-  scene.add(backdropMesh, arch, pedestal, thali, diya.group, mandalaRing, sparkles.points);
+  scene.add(backdropMesh, archGroup, pedestal, thali, diya.group, waveGroup, sparkles.points);
 
   const modelSlot = new THREE.Group(); modelSlot.position.set(0.10, -0.22, 0);
   const vahanSlot = new THREE.Group(); vahanSlot.position.set(-0.96, -0.78, 0.44);
@@ -1353,6 +1401,9 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
   let paused = false;
   let disposed = false;
   let pointerX = 0, pointerY = 0;
+  let gazeSource = 'random';
+  let randomGaze = { x: 0, y: 0, nextAt: 4.5 };
+  let ringWave = null; // { t, fired }
   let blinkAt = 4.0, blinkTimer = 0;
   let nextIdleMomentAt = 45 + Math.random() * 40;
   let glanceEditorTimer = 0;
@@ -1361,7 +1412,7 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
   let offerSeq = null;
 
   // Damped interpolation state (zero snapping across PLAYFUL_LEELA / MATA_GRACE / SERENE_BLESSING!)
-  const dampState = { headYaw: 0, headPitch: 0, headRoll: 0, pupilX: 0, rightLid: -1.16, leftLid: -1.16, blush: 0.24, mudraWeight: 0, reachWeight: 0, varadaWeight: 0, mandala: 0 };
+  const dampState = { headYaw: 0, headPitch: 0, headRoll: 0, pupilX: 0, pupilY: 0, rightLid: -1.16, leftLid: -1.16, blush: 0.22, mudraWeight: 0, reachWeight: 0, varadaWeight: 0, mandala: 0 };
 
   const timer = new THREE.Timer();
   timer.connect(document);
@@ -1504,12 +1555,17 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
     });
   }
 
+  function startRingWave() {
+    ringWave = { t: 0, fired: false };
+  }
+
   function reactEditorEvent(kind) {
     if (disposed || offerSeq || reducedMotion) return;
     if (kind === 'editorChanged' || kind === 'fileSaved') {
       glanceEditorTimer = 1.85;
     } else if (kind === 'buildSucceeded') {
       spontaneousBlessTimer = 2.6;
+      startRingWave();
       burstSparkles(0.46, 0.14, 0.44);
       if (typeof callbacks.onAashirvad === 'function' && currentDeity) {
         callbacks.onAashirvad(currentDeity);
@@ -1530,9 +1586,12 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
     reducedMotion = Boolean(flag);
   }
 
-  function setPointer(nx, ny) {
-    pointerX = Math.max(-1, Math.min(1, nx));
-    pointerY = Math.max(-1, Math.min(1, ny));
+  function setGazeTarget(nx, ny, source = 'mouse') {
+    gazeSource = source;
+    if (source !== 'random') {
+      pointerX = Math.max(-1, Math.min(1, nx));
+      pointerY = Math.max(-1, Math.min(1, ny));
+    }
   }
 
   function applyArmPose(arm, rightReach, abhayaW, varadaW, dt) {
@@ -1579,12 +1638,12 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
     const elapsed = timer.getElapsed();
     if (mixer) mixer.update(dt);
 
-    // Warm flickering diya flame + candela PointLight (decay 2)
+    // Gentle warm flickering diya flame + subtle inverse-square PointLight (never washes out white vahans!)
     if (diyaLit) {
-      const fl = 1 + Math.sin(elapsed * 9.5) * 0.1 + Math.sin(elapsed * 15.2) * 0.05;
-      diya.flameGroup.scale.set(0.95 + fl * 0.05, fl, 0.95 + fl * 0.05);
-      diya.flameGroup.rotation.z = Math.sin(elapsed * 6.5) * 0.08;
-      diyaLight.intensity = 3.0 + Math.sin(elapsed * 8.2) * 0.48 + (offerSeq ? 1.15 : 0);
+      const fl = 1 + Math.sin(elapsed * 9.5) * 0.08 + Math.sin(elapsed * 15.2) * 0.04;
+      diya.flameGroup.scale.set(0.96 + fl * 0.04, fl, 0.96 + fl * 0.04);
+      diya.flameGroup.rotation.z = Math.sin(elapsed * 6.5) * 0.07;
+      diyaLight.intensity = 0.58 + Math.sin(elapsed * 8.2) * 0.14 + (offerSeq ? 0.30 : 0);
     } else {
       diyaLight.intensity = 0;
     }
@@ -1598,12 +1657,22 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
       nextIdleMomentAt = elapsed + 45 + Math.random() * 45;
     }
 
-    const breath = reducedMotion ? 0 : Math.sin(elapsed * 1.8) * 0.022;
+    // Active 3-source gaze target (mouse -> typing cursor -> gentle random glance)
+    if (gazeSource === 'random' && elapsed >= randomGaze.nextAt) {
+      randomGaze.x = (Math.random() - 0.38) * 1.1; // slightly biases kindly toward editor side
+      randomGaze.y = (Math.random() - 0.5) * 0.65;
+      randomGaze.nextAt = elapsed + 3.2 + Math.random() * 3.8;
+    }
+    const activeGX = gazeSource === 'random' ? randomGaze.x : pointerX;
+    const activeGY = gazeSource === 'random' ? randomGaze.y : pointerY;
+
+    const breath = reducedMotion ? 0 : Math.sin(elapsed * 1.8) * 0.020;
     modelSlot.position.y = -0.22 + breath;
 
-    let tYaw = 0, tPitch = 0, tRoll = 0, tPupilX = 0;
+    let tYaw = activeGX * 0.12, tPitch = activeGY * 0.07, tRoll = 0;
+    let tPupilX = activeGX * 0.028, tPupilY = -activeGY * 0.020;
     let tLeftLid = -1.16, tRightLid = -1.16, lashL = false, lashR = false;
-    let tBlush = 0.24, tReach = 0, tMudra = 0, tVarada = 0, tMandala = 0;
+    let tBlush = 0.22, tReach = 0, tMudra = 0, tVarada = 0, tMandala = 0;
 
     // Gentle gaze toward the active editor pane (rightward from Explorer sidebar!)
     if (glanceEditorTimer > 0) {
@@ -1692,6 +1761,7 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
             offerSeq.clipFired = true;
             playGltfClip('accept_offering', true);
             vahanHopTimer = 0.62;
+            startRingWave();
             burstSparkles(0.46, 0.14, 0.44);
           }
           if (offerSeq.useVarada) tVarada = u;
@@ -1703,6 +1773,7 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
 
       if (t >= 3.05 && !offerSeq.acceptedFired) {
         offerSeq.acceptedFired = true;
+        if (offerSeq.profile === 'PLAYFUL_LEELA') startRingWave();
         if (typeof callbacks.onOfferingAccepted === 'function') callbacks.onOfferingAccepted();
       }
       if (t >= 3.45) {
@@ -1719,6 +1790,7 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
     dampState.headPitch = THREE.MathUtils.damp(dampState.headPitch, tPitch, 9, dt);
     dampState.headRoll = THREE.MathUtils.damp(dampState.headRoll, tRoll, 9, dt);
     dampState.pupilX = THREE.MathUtils.damp(dampState.pupilX, tPupilX, 12, dt);
+    dampState.pupilY = THREE.MathUtils.damp(dampState.pupilY, tPupilY, 12, dt);
     dampState.leftLid = THREE.MathUtils.damp(dampState.leftLid, tLeftLid, 18, dt);
     dampState.rightLid = THREE.MathUtils.damp(dampState.rightLid, tRightLid, 18, dt);
     dampState.blush = THREE.MathUtils.damp(dampState.blush, tBlush, 8, dt);
@@ -1728,12 +1800,14 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
     dampState.mandala = THREE.MathUtils.damp(dampState.mandala, tMandala, 6, dt);
 
     if (currentSculpt) {
-      currentSculpt.root.rotation.y = THREE.MathUtils.damp(currentSculpt.root.rotation.y, pointerX * 0.14, 7, dt);
-      currentSculpt.root.rotation.x = THREE.MathUtils.damp(currentSculpt.root.rotation.x, pointerY * 0.06, 7, dt);
-      currentSculpt.headPivot.rotation.set(dampState.headPitch + pointerY * 0.04, dampState.headYaw, dampState.headRoll);
+      currentSculpt.root.rotation.y = THREE.MathUtils.damp(currentSculpt.root.rotation.y, activeGX * 0.09, 7, dt);
+      currentSculpt.root.rotation.x = THREE.MathUtils.damp(currentSculpt.root.rotation.x, activeGY * 0.04, 7, dt);
+      currentSculpt.headPivot.rotation.set(dampState.headPitch, dampState.headYaw, dampState.headRoll);
       const er = currentSculpt.eyeRig;
       er.left.pupilPivot.position.x = dampState.pupilX;
       er.right.pupilPivot.position.x = dampState.pupilX;
+      er.left.pupilPivot.position.y = -0.004 + dampState.pupilY;
+      er.right.pupilPivot.position.y = -0.004 + dampState.pupilY;
       er.left.lidPivot.rotation.x = dampState.leftLid;
       er.right.lidPivot.rotation.x = dampState.rightLid;
       er.left.arc.visible = lashL;
@@ -1742,16 +1816,31 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
       for (const arm of currentSculpt.handRig.arms) {
         applyArmPose(arm, dampState.reachWeight, dampState.mudraWeight, dampState.varadaWeight, dt);
       }
-      currentSculpt.auraMat.opacity = 0.22 + dampState.mandala * 0.24;
+      currentSculpt.auraMat.opacity = 0.16 + dampState.mandala * 0.18;
     } else if (currentGltf) {
       if (gltfHeadBone) gltfHeadBone.rotation.y = dampState.headYaw;
-      else modelSlot.rotation.set(dampState.headPitch, dampState.headYaw + pointerX * 0.14, dampState.headRoll);
+      else modelSlot.rotation.set(dampState.headPitch, dampState.headYaw + activeGX * 0.10, dampState.headRoll);
     }
 
-    // Palm golden mandala bloom pulse
-    shared.mat.mandalaGlow.opacity = dampState.mandala * 0.92;
-    mandalaRing.scale.setScalar(0.65 + dampState.mandala * 1.45);
-    mandalaRing.rotation.z = elapsed * 0.5;
+    // Expanding concentric golden blessing ring (small -> wide) synced with the editor file blink!
+    if (ringWave) {
+      ringWave.t += dt;
+      const p = Math.min(1, ringWave.t / 1.05);
+      const ease = 1 - Math.pow(1 - p, 2);
+      ringInner.scale.setScalar(0.32 + ease * 3.8);
+      ringOuter.scale.setScalar(0.22 + ease * 4.3);
+      shared.mat.mandalaGlow.opacity = (1 - p) * 0.88;
+      if (p >= 0.30 && !ringWave.fired) {
+        ringWave.fired = true;
+        if (typeof callbacks.onRingWave === 'function') callbacks.onRingWave(currentDeity);
+      }
+      if (p >= 1) {
+        ringWave = null;
+        shared.mat.mandalaGlow.opacity = 0;
+      }
+    } else {
+      shared.mat.mandalaGlow.opacity = 0;
+    }
 
     // Gentle companion vahan sway / peacock tail fan / hop
     if (currentVahan) {
@@ -1790,7 +1879,8 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
     greetVahan,
     setDiyaLit,
     setReducedMotion,
-    setPointer,
+    setGazeTarget,
+    setPointer: (nx, ny) => setGazeTarget(nx, ny, 'mouse'),
     pause() { paused = true; renderer.setAnimationLoop(null); },
     resume() { if (!disposed && paused) { paused = false; renderer.setAnimationLoop(animate); } },
     isBusy: () => Boolean(offerSeq),
@@ -1809,7 +1899,8 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
       arch.geometry.dispose();
       sparkles.geo.dispose();
       sparkles.mat.dispose();
-      mandalaRing.geometry.dispose();
+      ringInner.geometry.dispose();
+      ringOuter.geometry.dispose();
       shared.dispose();
       dracoLoader.dispose();
       composer.dispose();

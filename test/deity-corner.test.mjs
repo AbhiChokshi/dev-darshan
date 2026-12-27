@@ -160,7 +160,8 @@ test('offline Three.js r188 bundle, import map, and scene3d follow r188 rules wi
   assert.ok(extSrc.includes('connect-src') && extSrc.includes("'wasm-unsafe-eval'"), 'extension.js CSP must support GLTFLoader & Draco WASM');
   assert.ok(extSrc.includes('resolveDeityGlb'), 'extension.js must resolve custom .glb models');
   assert.ok(extSrc.includes('onDidChangeVisibility'), 'extension.js must pause WebGL on view hide');
-  assert.ok(extSrc.includes('triggerWindowBlessingGlow') && extSrc.includes('onDidSaveTextDocument'), 'extension.js must trigger window glow & editor gaze');
+  assert.ok(extSrc.includes('triggerWindowBlessingGlow') && extSrc.includes('onDidSaveTextDocument') && extSrc.includes('onDidChangeTextEditorSelection'), 'extension.js must trigger window glow & cursor gaze');
+  assert.ok(sceneSrc.includes('setGazeTarget') && sceneSrc.includes('ringOuter') && sceneSrc.includes('onRingWave'), 'scene3d.js must implement 3-source gaze and synced expanding blessing ring');
   assert.ok(extSrc.includes('<title>Dev Darshan</title>'), 'extension.js must use Dev Darshan name');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));

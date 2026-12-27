@@ -16,31 +16,31 @@
         <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="skin-saraswati-mata" cx="36%" cy="30%" r="68%">
-        <stop offset="0%" stop-color="#fbf3e9"/>
-        <stop offset="48%" stop-color="#F8F0E5"/>
-        <stop offset="86%" stop-color="#dccbc0"/>
-        <stop offset="100%" stop-color="#b8a89f"/>
+        <stop offset="0%" stop-color="#f6e8d9"/>
+        <stop offset="48%" stop-color="#EEDCC8"/>
+        <stop offset="86%" stop-color="#d4bba8"/>
+        <stop offset="100%" stop-color="#b19b8b"/>
       </radialGradient>
       <radialGradient id="earL-saraswati-mata" cx="35%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#fbf3e9"/>
-        <stop offset="65%" stop-color="#F8F0E5"/>
-        <stop offset="100%" stop-color="#b8a89f"/>
+        <stop offset="0%" stop-color="#f6e8d9"/>
+        <stop offset="65%" stop-color="#EEDCC8"/>
+        <stop offset="100%" stop-color="#b19b8b"/>
       </radialGradient>
       <radialGradient id="earR-saraswati-mata" cx="65%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#fbf3e9"/>
-        <stop offset="65%" stop-color="#F8F0E5"/>
-        <stop offset="100%" stop-color="#b8a89f"/>
+        <stop offset="0%" stop-color="#f6e8d9"/>
+        <stop offset="65%" stop-color="#EEDCC8"/>
+        <stop offset="100%" stop-color="#b19b8b"/>
       </radialGradient>
       <linearGradient id="robe-saraswati-mata" x1="0.15" y1="0" x2="0.85" y2="1">
-        <stop offset="0%" stop-color="#faf8f1"/>
-        <stop offset="42%" stop-color="#F8F5EC"/>
-        <stop offset="100%" stop-color="#9d9291"/>
+        <stop offset="0%" stop-color="#eee8dc"/>
+        <stop offset="42%" stop-color="#E8DFCF"/>
+        <stop offset="100%" stop-color="#948680"/>
       </linearGradient>
       <linearGradient id="gold-saraswati-mata" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#FFFBEB"/>
-        <stop offset="28%" stop-color="#f1be0e"/>
-        <stop offset="62%" stop-color="#EAB308"/>
-        <stop offset="100%" stop-color="#ab6e0c"/>
+        <stop offset="28%" stop-color="#e2b41e"/>
+        <stop offset="62%" stop-color="#CFA026"/>
+        <stop offset="100%" stop-color="#9f6519"/>
       </linearGradient>
       <radialGradient id="iris-saraswati-mata" cx="38%" cy="32%" r="66%">
         <stop offset="0%" stop-color="#4B3B5C"/>

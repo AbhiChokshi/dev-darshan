@@ -95,6 +95,7 @@ class DeityCornerController {
     this.milestoneBanner = '';
     this.glowTimers = [];
     this.glowDeco = null;
+    this.lastCursorPostMs = 0;
 
     const gs = context.globalState;
     this.selectedDeityId = gs.get('deityCorner.selectedDeityId', 'ganesh-bhagwan');
@@ -428,9 +429,10 @@ class DeityCornerController {
 
     this.disposeGlow();
     const frames = [
-      { bg: 'rgba(255, 210, 90, 0.14)', border: 'rgba(255, 210, 90, 0.32)', delay: 0 },
-      { bg: 'rgba(255, 210, 90, 0.08)', border: 'rgba(255, 210, 90, 0.18)', delay: 280 },
-      { bg: 'rgba(255, 210, 90, 0.03)', border: 'rgba(255, 210, 90, 0.07)', delay: 580 },
+      { bg: 'rgba(255, 205, 80, 0.16)', border: 'rgba(255, 205, 80, 0.42)', delay: 0 },
+      { bg: 'rgba(255, 205, 80, 0.10)', border: 'rgba(255, 205, 80, 0.25)', delay: 220 },
+      { bg: 'rgba(255, 205, 80, 0.05)', border: 'rgba(255, 205, 80, 0.12)', delay: 480 },
+      { bg: 'rgba(255, 205, 80, 0.02)', border: 'rgba(255, 205, 80, 0.05)', delay: 720 },
     ];
     frames.forEach((f) => {
       const t = setTimeout(() => {
@@ -449,7 +451,22 @@ class DeityCornerController {
       }, f.delay);
       this.glowTimers.push(t);
     });
-    this.glowTimers.push(setTimeout(() => this.disposeGlow(), 920));
+    this.glowTimers.push(setTimeout(() => this.disposeGlow(), 960));
+  }
+
+  postCursorTrack(ev) {
+    if (!this.view || !this.view.visible || !ev || !ev.textEditor || !ev.selections || !ev.selections[0]) return;
+    const now = Date.now();
+    if (now - this.lastCursorPostMs < 120) return;
+    this.lastCursorPostMs = now;
+    const editor = ev.textEditor;
+    const pos = ev.selections[0].active;
+    const vr = editor.visibleRanges && editor.visibleRanges[0];
+    const startLine = vr ? vr.start.line : Math.max(0, pos.line - 20);
+    const endLine = vr ? Math.max(startLine + 1, vr.end.line) : startLine + 40;
+    const ny = Math.max(-0.85, Math.min(0.85, ((pos.line - startLine) / (endLine - startLine)) * 2 - 1));
+    const nx = Math.max(0.18, Math.min(0.95, 0.22 + (Math.min(pos.character, 90) / 90) * 0.73));
+    this.view.webview.postMessage({ type: 'cursorTrack', nx, ny });
   }
 
   postEditorEvent(kind) {
@@ -486,7 +503,7 @@ class DeityCornerController {
       this.recordOffering(id);
       this.milestoneBanner = '';
       this.pushState();
-      this.triggerWindowBlessingGlow(id);
+      // Window golden blink fires once in exact sync with the expanding ring (onRingWave -> aashirvadGlow).
     } else if (msg.type === 'aashirvadGlow') {
       this.triggerWindowBlessingGlow(msg.id);
     } else if (msg.type === 'toggleDiya') {
@@ -569,12 +586,13 @@ function activate(context) {
     vscode.commands.registerCommand('deityCorner.previewFestival', () => ctrl.pickFestivalPreview()),
     vscode.commands.registerCommand('deityCorner.giveAashirvad', () => ctrl.triggerWindowBlessingGlow(ctrl.selectedDeityId)),
     vscode.window.onDidChangeActiveTextEditor(() => ctrl.postEditorEvent('editorChanged')),
+    vscode.window.onDidChangeTextEditorSelection((e) => ctrl.postCursorTrack(e)),
     vscode.workspace.onDidSaveTextDocument(() => ctrl.postEditorEvent('fileSaved')),
     vscode.debug.onDidTerminateDebugSession(() => ctrl.postEditorEvent('editorChanged')),
     vscode.tasks.onDidEndTaskProcess((e) => {
       if (e && e.exitCode === 0) {
-        ctrl.postEditorEvent('buildSucceeded');
-        ctrl.triggerWindowBlessingGlow(ctrl.selectedDeityId);
+        if (ctrl.view && ctrl.view.visible) ctrl.postEditorEvent('buildSucceeded');
+        else ctrl.triggerWindowBlessingGlow(ctrl.selectedDeityId);
       } else {
         ctrl.postEditorEvent('buildFailed');
       }

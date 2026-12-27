@@ -1036,14 +1036,67 @@ const ICONOGRAPHY = {
   'subhadra-mata':         { animProfile: 'MATA_GRACE',      arms: 2, skinHex: '#F0C030', garmentHex: '#DC6B2F', accentHex: '#FACC15', crownStyle: 'tahia',            tilakStyle: 'bindi',           poseStyle: 'puri',          attributes: ['lotus', 'lotus'],                                       acceptText: 'Radiates wide-eyed compassionate warmth and golden blessing aura over the lotus thali.' },
 };
 
+// Clean, respectful, traditional Sanskrit/Hindi vahan names (no awkward English parentheticals).
+const TRADITIONAL_VAHAN_NAMES = {
+  'Airavata (White Elephant)': 'Airavata',
+  'Antelope (Mriga)': 'Mriga',
+  'Antelope / White Chariot': 'Mriga Rath',
+  'Crow (Kaka)': 'Kaka',
+  'Elephant / Golden Chariot': 'Airavata / Rath',
+  'Gardabha (Donkey)': 'Gardabha',
+  'Garuda (Devotee Companion)': 'Garuda',
+  'Garuda (and Kamadhenu Cow)': 'Garuda & Kamadhenu',
+  'Hamsa (Swan)': 'Hamsa',
+  'Jackal / Shiva Lotus Seat': 'Lotus Seat',
+  'Kurma (Tortoise)': 'Kurma',
+  'Lion': 'Simha',
+  'Lion (Winged)': 'Simha',
+  'Lion / Lotus': 'Simha & Lotus',
+  'Lotus & Peacock Companion': 'Lotus & Mayura',
+  'Lotus & Umbrella': 'Lotus & Chatra',
+  'Lotus Chariot': 'Lotus Rath',
+  'Makara (Crocodile)': 'Makara',
+  'Mayura (Peacock)': 'Mayura',
+  'Mushak (Mouse)': 'Mushak',
+  'Nandi (Bull)': 'Nandi',
+  'Nandi (Sacred Bull)': 'Nandi',
+  'Nandi (White Bull)': 'Nandi',
+  'Pushpaka Viman / Mongoose': 'Pushpaka Viman',
+  'Ram (Mesha)': 'Mesha',
+  'Seven-Horse Chariot': 'Saptashva Rath',
+  'Sheshnag Emblem': 'Sheshnag',
+  'Simha (Lion)': 'Simha',
+  'Simha (Lion) / Tiger': 'Simha',
+  'Tiger / Lion': 'Vyaghra / Simha',
+  'Uluka (Owl)': 'Uluka',
+  'Vayu (Wind)': 'Pavan',
+  'Vrinda Lotus Seat': 'Vrinda Lotus',
+  'White Horse': 'Ashva',
+};
+
+// Deeper rich tones for light-skinned deities so they never wash out under warm sanctum lighting.
+const RICH_TONE_OVERRIDES = {
+  'shiv-bhagwan':         { skinHex: '#8DA9C4', garmentHex: '#A65D28', accentHex: '#CBD5E1' },
+  'brahma-dev':           { skinHex: '#D89670', garmentHex: '#E6CEAE', accentHex: '#CFA026' },
+  'shri-vishnu':          { skinHex: '#3B6694', garmentHex: '#D49E18', accentHex: '#F3C94D' },
+  'saraswati-mata':       { skinHex: '#EEDCC8', garmentHex: '#E8DFCF', accentHex: '#CFA026' },
+  'chandra-dev':          { skinHex: '#C7D3E3', garmentHex: '#CBD5E1', accentHex: '#8AB4F8' },
+  'navdurga-mahagauri':   { skinHex: '#E8DCD0', garmentHex: '#E5DFD6', accentHex: '#CBD5E1' },
+  'ganga-mata':           { skinHex: '#D1E0EE', garmentHex: '#C3DCF0', accentHex: '#E6BE4A' },
+  'sheetala-mata':        { skinHex: '#E4DAD0', garmentHex: '#DCE3EB', accentHex: '#C82828' },
+  'balram-ji':            { skinHex: '#E8DACB', garmentHex: '#1D4ED8', accentHex: '#EAB308' },
+};
+
 for (const d of DEITIES) {
+  if (TRADITIONAL_VAHAN_NAMES[d.vahan]) d.vahan = TRADITIONAL_VAHAN_NAMES[d.vahan];
   const spec = ICONOGRAPHY[d.id];
   if (spec) {
+    const rich = RICH_TONE_OVERRIDES[d.id] || {};
     d.animProfile = spec.animProfile;
     d.arms = spec.arms;
-    d.skinHex = spec.skinHex;
-    d.garmentHex = spec.garmentHex;
-    d.accentHex = spec.accentHex;
+    d.skinHex = rich.skinHex || spec.skinHex;
+    d.garmentHex = rich.garmentHex || spec.garmentHex;
+    d.accentHex = rich.accentHex || spec.accentHex;
     d.crownStyle = spec.crownStyle;
     d.tilakStyle = spec.tilakStyle;
     d.poseStyle = spec.poseStyle;
@@ -1051,9 +1104,9 @@ for (const d of DEITIES) {
     d.blessingText = d.blessing;
     d.acceptanceText = spec.acceptText;
     // Keep legacy SVG visual palette synchronized with verified iconography
-    d.visual.skin = spec.skinHex;
-    d.visual.robe = spec.garmentHex;
-    d.visual.trim = spec.accentHex;
+    d.visual.skin = d.skinHex;
+    d.visual.robe = d.garmentHex;
+    d.visual.trim = d.accentHex;
   }
 }
 

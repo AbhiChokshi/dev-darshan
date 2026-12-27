@@ -29,6 +29,7 @@ for (const d of DEITIES) {
   assert.ok(typeof d.tilakStyle === 'string' && d.tilakStyle.length > 0, `Missing tilakStyle on ${d.id}`);
   assert.ok(Array.isArray(d.attributes) && d.attributes.length > 0, `Missing attributes on ${d.id}`);
   assert.ok(typeof d.vahan === 'string' && d.vahan.length > 0, `Missing vahan on ${d.id}`);
+  assert.ok(!/\((Sacred Bull|Bull|White Bull|Donkey|Mouse|Crocodile|Tortoise)\)/i.test(d.vahan), `Avoid English parenthetical vahan label on ${d.id}: ${d.vahan}`);
   assert.ok(typeof d.blessingText === 'string' && d.blessingText.length > 10, `Missing blessingText on ${d.id}`);
   assert.ok(Array.isArray(d.offerings) && d.offerings.length >= 2, `Expected >= 2 offerings on ${d.id}`);
 

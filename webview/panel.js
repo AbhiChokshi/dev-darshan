@@ -18,6 +18,10 @@
   let webglFailed = false;
   let mountedKey = '';
   let activePendingDeity = null;
+  let lastPointerMs = 0;
+  let lastCursorMs = 0;
+  let pointerGaze = { x: 0, y: 0 };
+  let cursorGaze = { x: 0.45, y: 0 };
 
   const MATA_RE = /\b(mata|rani|devi|sita|radha|rukmini|sundari|subhadra|shailaputri|brahmacharini|chandraghanta|kushmanda|skandamata|katyayani|kalaratri|mahagauri|siddhidatri)\b/i;
   const isPlayful = (d) => Boolean(d && d.animProfile === 'PLAYFUL_LEELA' && !MATA_RE.test(d.name || ''));
@@ -200,9 +204,12 @@
                 activePendingDeity = null;
               }
             },
+            onRingWave: (d) => {
+              // Fire the whole-VS-Code-window golden blink right as the expanding ring hits the sidebar edge!
+              vscode.postMessage({ type: 'aashirvadGlow', id: (d && d.id) || (currentDeity() && currentDeity().id) });
+            },
             onAashirvad: (d) => {
               $('dcBlessing').textContent = d.blessingText || d.blessing;
-              vscode.postMessage({ type: 'aashirvadGlow', id: d.id });
             },
           },
         );
@@ -470,26 +477,38 @@
     animBusy = false;
   }
 
-  // Mouse-move parallax: drives Three.js camera/bust sway in WebGL mode, CSS rig tilt in 2D mode.
+  // Eye & head gaze priority: mouse pointer (< 2.5s) -> active typing cursor (< 3.5s) -> gentle random idle gaze!
   const stage = $('dcPortraitStage');
   const rig = $('dc3DRig');
-  stage.addEventListener('pointermove', (ev) => {
+  document.addEventListener('pointermove', (ev) => {
     if (isReducedMotion()) return;
     const rect = stage.getBoundingClientRect();
-    const nx = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
-    const ny = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
+    const nx = Math.max(-1, Math.min(1, ((ev.clientX - (rect.left + rect.width / 2)) / Math.max(120, rect.width * 0.7))));
+    const ny = Math.max(-1, Math.min(1, ((ev.clientY - (rect.top + rect.height / 2)) / Math.max(120, rect.height * 0.7))));
+    pointerGaze = { x: nx, y: ny };
+    lastPointerMs = Date.now();
     if (scene3d && $('dcPortrait').dataset.mode === 'webgl') {
-      scene3d.setPointer(nx, ny);
+      scene3d.setGazeTarget(nx, ny, 'mouse');
     } else {
       rig.style.setProperty('--tilt-y', `${(nx * 10).toFixed(2)}deg`);
       rig.style.setProperty('--tilt-x', `${(-ny * 8).toFixed(2)}deg`);
     }
   });
   stage.addEventListener('pointerleave', () => {
-    if (scene3d) scene3d.setPointer(0, 0);
     rig.style.setProperty('--tilt-y', '0deg');
     rig.style.setProperty('--tilt-x', '0deg');
   });
+  setInterval(() => {
+    if (!scene3d || !viewVisible || isReducedMotion()) return;
+    const now = Date.now();
+    if (now - lastPointerMs < 2500) {
+      scene3d.setGazeTarget(pointerGaze.x, pointerGaze.y, 'mouse');
+    } else if (now - lastCursorMs < 3500) {
+      scene3d.setGazeTarget(cursorGaze.x, cursorGaze.y, 'cursor');
+    } else {
+      scene3d.setGazeTarget(0, 0, 'random');
+    }
+  }, 500);
   stage.addEventListener('click', (ev) => {
     if (ev.target && ev.target.closest && ev.target.closest('#dcDiyaCorner')) return;
     const d = currentDeity();
@@ -587,6 +606,12 @@
       if (d && d.offerings[0]) runOfferingSequence(d, d.offerings[0]);
     } else if (ev.data.type === 'editorEvent') {
       if (scene3d && viewVisible && !isReducedMotion()) scene3d.reactEditorEvent(ev.data.kind);
+    } else if (ev.data.type === 'cursorTrack') {
+      cursorGaze = { x: Number(ev.data.nx) || 0.45, y: Number(ev.data.ny) || 0 };
+      lastCursorMs = Date.now();
+      if (scene3d && viewVisible && !isReducedMotion() && Date.now() - lastPointerMs >= 2500) {
+        scene3d.setGazeTarget(cursorGaze.x, cursorGaze.y, 'cursor');
+      }
     } else if (ev.data.type === 'visibility') {
       viewVisible = Boolean(ev.data.visible);
       if (!viewVisible) { if (scene3d) scene3d.pause(); }
