@@ -220,32 +220,43 @@
     }
   }
 
-  // Glossy 3D eyes with dark iris radial gradient, dual specular catchlights, blink lids, & blush glow.
+  // Glossy 3D eyes with separate left/right groups so winking cleanly closes the right eye (no empty white egg!).
   function renderEyes(cx, cy, wide, id) {
     const rx = wide ? 5.2 : 3.8;
     const ry = wide ? 5.8 : 3.2;
     const pr = wide ? 2.8 : 2.15;
+    const lx = cx - 7.5;
+    const rxx = cx + 7.5;
     return `<g class="dc-cheeks">
         <ellipse cx="${cx - 11.5}" cy="${cy + 6.2}" rx="5.2" ry="3.2" fill="url(#blush-${id})"/>
         <ellipse cx="${cx + 11.5}" cy="${cy + 6.2}" rx="5.2" ry="3.2" fill="url(#blush-${id})"/>
       </g>
       <g class="dc-eyes">
-        <path d="M${cx - 12} ${cy - ry - 2.3} Q${cx - 7.5} ${cy - ry - 4.4} ${cx - 3.5} ${cy - ry - 2}" fill="none" stroke="#2D1B2E" stroke-width="1.4" stroke-linecap="round"/>
-        <path d="M${cx + 3.5} ${cy - ry - 2} Q${cx + 7.5} ${cy - ry - 4.4} ${cx + 12} ${cy - ry - 2.3}" fill="none" stroke="#2D1B2E" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M${lx - 4.4} ${cy - ry - 2.3} Q${lx} ${cy - ry - 4.4} ${lx + 4} ${cy - ry - 2}" fill="none" stroke="#2D1B2E" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M${rxx - 4} ${cy - ry - 2} Q${rxx} ${cy - ry - 4.4} ${rxx + 4.4} ${cy - ry - 2.3}" fill="none" stroke="#2D1B2E" stroke-width="1.4" stroke-linecap="round"/>
         <g class="dc-eye-open">
-          <ellipse cx="${cx - 7.5}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#FFFFFF" stroke="rgba(45,27,46,0.22)" stroke-width="0.6"/>
-          <ellipse cx="${cx + 7.5}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#FFFFFF" stroke="rgba(45,27,46,0.22)" stroke-width="0.6"/>
-          <g class="dc-pupils">
-            <circle cx="${cx - 7.5}" cy="${cy}" r="${pr}" fill="url(#iris-${id})"/>
-            <circle cx="${cx - 8.3}" cy="${cy - 1}" r="${pr * 0.42}" fill="#FFFFFF"/>
-            <circle cx="${cx - 6.7}" cy="${cy + 0.9}" r="${pr * 0.2}" fill="#FFFFFF" opacity="0.8"/>
-            <circle cx="${cx + 7.5}" cy="${cy}" r="${pr}" fill="url(#iris-${id})"/>
-            <circle cx="${cx + 6.7}" cy="${cy - 1}" r="${pr * 0.42}" fill="#FFFFFF"/>
-            <circle cx="${cx + 8.3}" cy="${cy + 0.9}" r="${pr * 0.2}" fill="#FFFFFF" opacity="0.8"/>
+          <g class="dc-eye-left">
+            <ellipse cx="${lx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#FFFFFF" stroke="rgba(45,27,46,0.22)" stroke-width="0.6"/>
+            <g class="dc-pupils">
+              <circle cx="${lx}" cy="${cy}" r="${pr}" fill="url(#iris-${id})"/>
+              <circle cx="${lx - 0.8}" cy="${cy - 1}" r="${pr * 0.42}" fill="#FFFFFF"/>
+              <circle cx="${lx + 0.8}" cy="${cy + 0.9}" r="${pr * 0.2}" fill="#FFFFFF" opacity="0.8"/>
+            </g>
+          </g>
+          <g class="dc-eye-right">
+            <ellipse cx="${rxx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#FFFFFF" stroke="rgba(45,27,46,0.22)" stroke-width="0.6"/>
+            <g class="dc-pupils">
+              <circle cx="${rxx}" cy="${cy}" r="${pr}" fill="url(#iris-${id})"/>
+              <circle cx="${rxx - 0.8}" cy="${cy - 1}" r="${pr * 0.42}" fill="#FFFFFF"/>
+              <circle cx="${rxx + 0.8}" cy="${cy + 0.9}" r="${pr * 0.2}" fill="#FFFFFF" opacity="0.8"/>
+            </g>
           </g>
         </g>
-        <path class="dc-blink-lid" d="M${cx - 11.5} ${cy + 0.4} Q${cx - 7.5} ${cy + 3.6} ${cx - 3.5} ${cy + 0.4} M${cx + 3.5} ${cy + 0.4} Q${cx + 7.5} ${cy + 3.6} ${cx + 11.5} ${cy + 0.4}" fill="none" stroke="#1E1B2E" stroke-width="2" stroke-linecap="round" opacity="0"/>
-        <path class="dc-wink-lid" d="M${cx + 3.4} ${cy + 0.2} Q${cx + 7.5} ${cy - 4.2} ${cx + 11.6} ${cy + 0.2}" fill="none" stroke="#1E1B2E" stroke-width="2.2" stroke-linecap="round" opacity="0"/>
+        <path class="dc-blink-lid" d="M${lx - 4} ${cy + 0.4} Q${lx} ${cy + 3.6} ${lx + 4} ${cy + 0.4} M${rxx - 4} ${cy + 0.4} Q${rxx} ${cy + 3.6} ${rxx + 4} ${cy + 0.4}" fill="none" stroke="#1E1B2E" stroke-width="2" stroke-linecap="round" opacity="0"/>
+        <g class="dc-wink-lid" opacity="0">
+          <path d="M${rxx - 4.4} ${cy + 0.8} Q${rxx} ${cy - 4.2} ${rxx + 4.4} ${cy + 0.8}" fill="none" stroke="#2D1B2E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M${rxx + 3.4} ${cy - 0.6} L${rxx + 5.6} ${cy - 1.9}" stroke="#2D1B2E" stroke-width="1.3" stroke-linecap="round"/>
+        </g>
       </g>`;
   }
 
@@ -364,6 +375,10 @@
         <ellipse cx="14" cy="1" rx="16" ry="8" fill="url(#petalFront-${id})"/>
         <ellipse cx="0" cy="-1" rx="17" ry="8" fill="url(#petalFront-${id})"/>
         <ellipse cx="0" cy="-3" rx="10" ry="2.2" fill="#FFFBEB" opacity="0.35"/>
+      </g>
+      <!-- Clearly visible in-scene Vahan companion right beside the lotus seat -->
+      <g class="dc-inscene-vahan" filter="url(#soft-${id})" transform="translate(18 112) scale(0.92)">
+        ${renderVahanSvg(deity.vahanKey).replace(/^<svg[^>]*>|<\/svg>$/g, '')}
       </g>
     </svg>`;
   }

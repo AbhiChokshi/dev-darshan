@@ -99,6 +99,8 @@ test('all generated offline SVG assets exist on disk with 3D shading and blink/w
     assert.ok(svg.includes('<radialGradient') && svg.includes('<linearGradient'), `Missing 3D gradients: ${d.id}`);
     assert.ok(svg.includes('<filter'), `Missing AO/rim filter: ${d.id}`);
     assert.ok(svg.includes('dc-blink-lid') && svg.includes('dc-wink-lid'), `Missing blink/wink lids: ${d.id}`);
+    assert.ok(svg.includes('dc-eye-left') && svg.includes('dc-eye-right'), `Missing split eyes for proper wink: ${d.id}`);
+    assert.ok(svg.includes('dc-inscene-vahan'), `Missing in-scene vahan companion: ${d.id}`);
     assert.ok(svg.includes('dc-cheeks'), `Missing blush layer: ${d.id}`);
     const vp = path.join(root, 'media', 'vahans', `${d.vahanKey}.svg`);
     assert.ok(fs.existsSync(vp) && fs.readFileSync(vp, 'utf8').includes('<svg'), `Missing vahan SVG: ${vp}`);
@@ -111,4 +113,42 @@ test('all generated offline SVG assets exist on disk with 3D shading and blink/w
     const fp = path.join(root, 'media', 'festivals', `${f.id}.svg`);
     assert.ok(fs.existsSync(fp) && fs.readFileSync(fp, 'utf8').includes('<svg'), `Missing festival SVG: ${fp}`);
   }
+});
+
+test('offline Three.js r188 bundle, import map, and 3D stage follow r188 rules with zero CDN URLs', () => {
+  const requiredVendor = [
+    'three.module.js',
+    'three.core.js',
+    'loaders/GLTFLoader.js',
+    'environments/RoomEnvironment.js',
+    'utils/BufferGeometryUtils.js',
+    'utils/SkeletonUtils.js',
+  ];
+  for (const rel of requiredVendor) {
+    const full = path.join(root, 'media', 'vendor', 'three', rel);
+    assert.ok(fs.existsSync(full), `Missing vendored Three.js file: ${rel}`);
+    const src = fs.readFileSync(full, 'utf8');
+    assert.ok(!/https?:\/\/(cdn|unpkg|jsdelivr)/i.test(src), `CDN URL found in vendor/${rel}`);
+  }
+
+  const stageSrc = fs.readFileSync(path.join(root, 'webview', 'stage3d.js'), 'utf8');
+  assert.ok(stageSrc.includes('new THREE.Timer()'), 'stage3d.js must use THREE.Timer');
+  assert.ok(!stageSrc.includes('new THREE.Clock'), 'stage3d.js must not use deprecated THREE.Clock');
+  assert.ok(stageSrc.includes('THREE.PCFShadowMap'), 'stage3d.js must use PCFShadowMap');
+  assert.ok(!stageSrc.includes('PCFSoftShadowMap'), 'stage3d.js must not use deprecated PCFSoftShadowMap');
+  assert.ok(stageSrc.includes('setAnimationLoop'), 'stage3d.js must use setAnimationLoop');
+  assert.ok(stageSrc.includes('forceContextLoss'), 'stage3d.js must release WebGL context on dispose');
+  assert.ok(!/https?:\/\//i.test(stageSrc), 'stage3d.js must stay 100% offline');
+
+  const extSrc = fs.readFileSync(path.join(root, 'extension.js'), 'utf8');
+  assert.ok(extSrc.includes('type="importmap"'), 'extension.js must emit a nonce import map');
+  assert.ok(extSrc.includes('connect-src'), 'extension.js CSP must include connect-src for GLTFLoader');
+  assert.ok(extSrc.includes('resolveDeityGlb'), 'extension.js must resolve custom .glb models');
+  assert.ok(extSrc.includes('onDidChangeVisibility'), 'extension.js must pause/dispose WebGL on view hide');
+
+  const fallback3dIds = ['ganesh-bhagwan', 'shiv-bhagwan', 'shri-krishna', 'kartikeya-murugan', 'hanuman-ji', 'lakshmi-mata'];
+  for (const id of fallback3dIds) {
+    assert.ok(fs.existsSync(path.join(root, 'media', 'deities', id, 'portrait-3d.jpg')), `Missing fallback 3D render: ${id}`);
+  }
+  assert.ok(fs.existsSync(path.join(root, 'media', 'offerings', 'laddu.jpg')), 'Missing laddu.jpg 3D icon');
 });

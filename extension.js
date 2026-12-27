@@ -40,12 +40,18 @@ function resolveDeity3DAssets(searchDirs, deityId, toUri) {
   if (Object.keys(layers).length > 0) {
     return { mode: 'layered', layers };
   }
-  // Check single 3D override (portrait-3d.webp / portrait-3d.png inside <id>/).
-  const single = findInDirs(subDirs, ['portrait-3d.webp', 'portrait-3d.png']);
+  // Check single 3D override (portrait-3d.webp / portrait-3d.png / portrait-3d.jpg inside <id>/).
+  const single = findInDirs(subDirs, ['portrait-3d.webp', 'portrait-3d.png', 'portrait-3d.jpg']);
   if (single) {
     return { mode: 'single3d', uri: toUri(single) };
   }
   return null;
+}
+
+function resolveDeityGlb(searchDirs, deityId, toUri) {
+  if (!deityId || !/^[a-z0-9-]+$/.test(deityId)) return '';
+  const hit = findInDirs(searchDirs, [`${deityId}.glb`, path.join(deityId, `${deityId}.glb`), path.join(deityId, 'model.glb')]);
+  return hit ? toUri(hit) : '';
 }
 
 function escapeHtml(text) {
@@ -129,6 +135,11 @@ class DeityCornerController {
     this.view = view;
     this.renderHtml();
     view.webview.onDidReceiveMessage((msg) => this.handleMessage(msg));
+    view.onDidChangeVisibility(() => {
+      if (this.view) {
+        this.view.webview.postMessage({ type: 'visibility', visible: this.view.visible });
+      }
+    });
     view.onDidDispose(() => {
       this.view = null;
     });
@@ -145,39 +156,30 @@ class DeityCornerController {
     const styleUri = wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'webview', 'styles.css')));
     const artUri = wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'webview', 'svgArt.js')));
     const panelUri = wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'webview', 'panel.js')));
+    const threeModuleUri = wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'media', 'vendor', 'three', 'three.module.js')));
+    const threeAddonsUri = wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'media', 'vendor', 'three'))) + '/';
+    const importMap = JSON.stringify({
+      imports: {
+        three: threeModuleUri.toString(),
+        'three/addons/': threeAddonsUri,
+      },
+    });
 
     wv.html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${wv.cspSource} data:; style-src ${wv.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${wv.cspSource} data: blob:; connect-src ${wv.cspSource} data: blob:; style-src ${wv.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="${escapeHtml(styleUri.toString())}" />
   <title>Deity Corner</title>
+  <script type="importmap" nonce="${nonce}">${importMap}</script>
 </head>
 <body>
   <div id="app" class="dc-app">
-    <div class="dc-search-row">
-      <input id="dcSearch" class="dc-input" type="search" placeholder="Search deity, vahan, or offering..." aria-label="Search 56 deities" />
-      <select id="dcFestSelect" class="dc-select" title="Preview festival theme" aria-label="Preview festival"></select>
-    </div>
-
-    <div id="dcCategories" class="dc-cats" role="tablist" aria-label="Deity categories"></div>
-
     <div id="dcMilestone" class="dc-milestone dc-hidden">
       <span id="dcMilestoneText"></span>
       <button id="dcMilestoneDismiss" class="dc-mini-btn" type="button">Close</button>
-    </div>
-
-    <div id="dcFestBanner" class="dc-fest-banner dc-hidden">
-      <div>
-        <strong id="dcFestTitle"></strong>
-        <span id="dcFestSub" class="dc-muted"></span>
-      </div>
-      <div id="dcFestActions" class="dc-fest-actions">
-        <div id="dcFestSwitcher" class="dc-switcher"></div>
-        <button id="dcKeepChosen" class="dc-mini-btn" type="button" title="Keep your chosen deity during festivals">Keep Mine</button>
-      </div>
     </div>
 
     <div id="dcShrine" class="dc-shrine">
@@ -193,7 +195,7 @@ class DeityCornerController {
         <button id="dcNext" class="dc-icon-btn" type="button" title="Next deity" aria-label="Next deity">›</button>
       </div>
 
-      <div id="dcPortraitStage" class="dc-portrait-stage">
+      <div id="dcPortraitStage" class="dc-portrait-stage" title="Click deity to offer primary prasad • Move mouse for 3D depth">
         <div id="dc3DRig" class="dc-3d-rig">
           <div id="dcPetals" class="dc-petals" aria-hidden="true"></div>
           <div id="dcAuraBurst" class="dc-aura-burst" aria-hidden="true"></div>
@@ -211,12 +213,12 @@ class DeityCornerController {
         </div>
       </div>
 
+      <div id="dcBlessing" class="dc-blessing" role="status" aria-live="polite"></div>
+
       <button id="dcVahanBadge" class="dc-vahan-badge" type="button" title="Click to greet companion">
         <span id="dcVahanIcon" class="dc-vahan-icon"></span>
         <span id="dcVahanText"></span>
       </button>
-
-      <div id="dcBlessing" class="dc-blessing" role="status" aria-live="polite"></div>
 
       <div class="dc-offerings-label">Offer Prasad / Chadhava</div>
       <div id="dcOfferings" class="dc-offerings"></div>
@@ -229,17 +231,34 @@ class DeityCornerController {
       </div>
     </div>
 
-    <div id="dcListWrap" class="dc-list-wrap">
-      <div class="dc-list-head">
-        <span id="dcCount">56 deities</span>
-        <span class="dc-muted">Click any to visit</span>
+    <div id="dcFestBanner" class="dc-fest-banner dc-hidden">
+      <div>
+        <strong id="dcFestTitle"></strong>
+        <span id="dcFestSub" class="dc-muted"></span>
       </div>
-      <div id="dcDeityList" class="dc-deity-list"></div>
+      <div id="dcFestActions" class="dc-fest-actions">
+        <div id="dcFestSwitcher" class="dc-switcher"></div>
+        <button id="dcKeepChosen" class="dc-mini-btn" type="button" title="Keep your chosen deity during festivals">Keep Mine</button>
+      </div>
+    </div>
+
+    <div class="dc-controls-card">
+      <div class="dc-search-row">
+        <input id="dcSearch" class="dc-input" type="search" placeholder="Search 56 deities, vahan, offering..." aria-label="Search 56 deities" />
+        <select id="dcFestSelect" class="dc-select" title="Preview festival theme" aria-label="Preview festival"></select>
+      </div>
+      <div id="dcListWrap" class="dc-list-wrap">
+        <div class="dc-list-head">
+          <span id="dcCount">56 deities</span>
+          <span class="dc-muted">Favorites pinned on top</span>
+        </div>
+        <div id="dcDeityList" class="dc-deity-list"></div>
+      </div>
     </div>
   </div>
 
   <script nonce="${nonce}" src="${escapeHtml(artUri.toString())}"></script>
-  <script nonce="${nonce}" src="${escapeHtml(panelUri.toString())}"></script>
+  <script type="module" nonce="${nonce}" src="${escapeHtml(panelUri.toString())}"></script>
 </body>
 </html>`;
   }
@@ -279,15 +298,18 @@ class DeityCornerController {
   }
 
   buildMediaMap() {
-    if (!this.view) return { deities: {}, assets3d: {}, vahans: {}, offerings: {}, festivals: {} };
+    if (!this.view) return { deities: {}, glbs: {}, assets3d: {}, vahans: {}, offerings: {}, festivals: {} };
     const wv = this.view.webview;
     const customFolder = this.getConfig().customMediaFolder;
     const builtInDeitiesDir = path.join(this.context.extensionPath, 'media', 'deities');
     const search3dDirs = [customFolder, builtInDeitiesDir];
     const toUri = (p) => wv.asWebviewUri(vscode.Uri.file(p)).toString();
     const deities = {};
+    const glbs = {};
     const assets3d = {};
     for (const d of DEITIES) {
+      const glbUri = resolveDeityGlb(search3dDirs, d.id, toUri);
+      if (glbUri) glbs[d.id] = glbUri;
       const layered = resolveDeity3DAssets(search3dDirs, d.id, toUri);
       if (layered) assets3d[d.id] = layered;
       const customPath = findCustomDeityPhoto(customFolder, d.id);
@@ -303,14 +325,20 @@ class DeityCornerController {
       const dir = path.join(this.context.extensionPath, 'media', sub);
       if (!fs.existsSync(dir)) return map;
       for (const file of fs.readdirSync(dir)) {
-        if (file.endsWith('.svg')) {
-          map[path.basename(file, '.svg')] = toUri(path.join(dir, file));
+        const ext = path.extname(file).toLowerCase();
+        const key = path.basename(file, ext);
+        if (ext === '.svg') {
+          if (!map[key]) map[key] = toUri(path.join(dir, file));
+        } else if (ext === '.webp' || ext === '.png' || ext === '.jpg') {
+          // Prefer 3D raster icons over SVG fallback when present.
+          map[key] = toUri(path.join(dir, file));
         }
       }
       return map;
     };
     return {
       deities,
+      glbs,
       assets3d,
       vahans: loadDir('vahans'),
       offerings: loadDir('offerings'),
@@ -494,4 +522,4 @@ function activate(context) {
   context.subscriptions.push({ dispose: () => clearInterval(milestoneTimer) });
 }
 
-module.exports = { activate, deactivate: () => {}, findCustomDeityPhoto, resolveDeity3DAssets };
+module.exports = { activate, deactivate: () => {}, findCustomDeityPhoto, resolveDeity3DAssets, resolveDeityGlb };
