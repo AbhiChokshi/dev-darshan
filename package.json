@@ -1,0 +1,90 @@
+{
+  "name": "deity-corner",
+  "displayName": "Deity Corner — Explorer Devotion",
+  "description": "A warm, respectful, offline-first devotional corner inside the Explorer sidebar featuring 56 Hindu deities, traditional offerings with gentle acceptance animations, vahan companions, and 2026–2035 festival auto-switch decorations.",
+  "version": "0.1.0",
+  "publisher": "AbhiChokshi",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AbhiChokshi/deity-corner.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Visualization", "Other"],
+  "keywords": ["explorer", "devotion", "festivals", "navratri", "diwali", "offline", "svg", "antigravity", "cursor"],
+  "activationEvents": [
+    "onView:deityCorner.explorerView",
+    "onCommand:deityCorner.focus",
+    "onCommand:deityCorner.lightDiya",
+    "onCommand:deityCorner.previewFestival",
+    "onCommand:deityCorner.offerPrasad"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "type": "webview",
+          "id": "deityCorner.explorerView",
+          "name": "Deity Corner",
+          "contextualTitle": "Deity Corner"
+        }
+      ]
+    },
+    "commands": [
+      { "command": "deityCorner.focus", "title": "Deity Corner: Open in Explorer" },
+      { "command": "deityCorner.offerPrasad", "title": "Deity Corner: Offer Primary Prasad" },
+      { "command": "deityCorner.lightDiya", "title": "Deity Corner: Toggle Aarti Diya" },
+      { "command": "deityCorner.previewFestival", "title": "Deity Corner: Preview Festival Theme" }
+    ],
+    "configuration": {
+      "title": "Deity Corner",
+      "properties": {
+        "deityCorner.festivalMode": {
+          "type": "string",
+          "enum": ["auto", "manual", "off"],
+          "default": "auto",
+          "description": "Automatic festival detection and decoration mode (offline 2026–2035 Panchang table)."
+        },
+        "deityCorner.festivalPreview": {
+          "type": "string",
+          "default": "",
+          "description": "Optional festival ID override to preview decorations on any day (e.g., diwali, sharad-navratri, rath-yatra)."
+        },
+        "deityCorner.timezone": {
+          "type": "string",
+          "enum": ["Asia/Kolkata", "local"],
+          "default": "Asia/Kolkata",
+          "description": "Timezone used for offline festival date matching (IST by default)."
+        },
+        "deityCorner.soundEnabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable optional soft synthesized brass ghanti (bell) chime on diya/prasad (muted by default)."
+        },
+        "deityCorner.reducedMotion": {
+          "type": "boolean",
+          "default": false,
+          "description": "Use calm fade/glow fallbacks instead of motion animations."
+        },
+        "deityCorner.codingMilestones": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show a gentle stretch & prasad reminder on Git commit or after 60 minutes of coding."
+        },
+        "deityCorner.customMediaFolder": {
+          "type": "string",
+          "default": "",
+          "description": "Optional absolute folder path containing <deity-id>.png / .jpg / .webp personal artwork overrides."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "generate-media": "node scripts/generate-media.js",
+    "test": "node --test test/*.test.mjs",
+    "package": "npx --yes @vscode/vsce package --no-dependencies"
+  }
+}

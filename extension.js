@@ -1,0 +1,459 @@
+const vscode = require('vscode');
+const { execFile } = require('child_process');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const { CATEGORIES, DEITIES, getDeityById } = require('./data/deities');
+const { FESTIVALS, getDatePartsInTz, resolveActiveFestival } = require('./data/festivals');
+
+const CUSTOM_EXTS = ['.png', '.jpg', '.jpeg', '.webp'];
+
+function findCustomDeityPhoto(folder, deityId) {
+  if (!folder || !deityId) return '';
+  if (!/^[a-z0-9-]+$/.test(deityId)) return '';
+  const absFolder = path.resolve(folder);
+  for (const ext of CUSTOM_EXTS) {
+    const candidate = path.join(absFolder, `${deityId}${ext}`);
+    if (candidate.startsWith(absFolder + path.sep) && fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return '';
+}
+
+function escapeHtml(text) {
+  return String(text || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function discoverGitRoots() {
+  const roots = new Set();
+  for (const f of vscode.workspace.workspaceFolders || []) {
+    const p = f.uri.fsPath;
+    if (fs.existsSync(path.join(p, '.git'))) {
+      roots.add(p);
+      continue;
+    }
+    try {
+      for (const entry of fs.readdirSync(p, { withFileTypes: true })) {
+        if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+        const child = path.join(p, entry.name);
+        if (fs.existsSync(path.join(child, '.git'))) roots.add(child);
+        if (roots.size >= 6) break;
+      }
+    } catch {}
+  }
+  return [...roots];
+}
+
+function getHeadSha(cwd) {
+  return new Promise((resolve) => {
+    execFile('git', ['rev-parse', 'HEAD'], { cwd, timeout: 2000 }, (err, stdout) => {
+      resolve(err ? '' : stdout.trim());
+    });
+  });
+}
+
+class DeityCornerController {
+  constructor(context) {
+    this.context = context;
+    this.view = null;
+    this.lastCommitShas = new Map();
+    this.codingSinceMs = Date.now();
+    this.milestoneBanner = '';
+
+    const gs = context.globalState;
+    this.selectedDeityId = gs.get('deityCorner.selectedDeityId', 'ganesh-bhagwan');
+    this.previousDeityId = gs.get('deityCorner.previousDeityId', '');
+    this.lastFestivalId = gs.get('deityCorner.lastFestivalId', '');
+    this.favorites = gs.get('deityCorner.favorites', ['ganesh-bhagwan', 'shri-krishna', 'shiv-bhagwan']);
+    this.offeringsByDeity = gs.get('deityCorner.offeringsByDeity', {});
+    this.diyaLit = gs.get('deityCorner.diyaLit', true);
+    this.keepChosen = gs.get('deityCorner.keepChosen', false);
+    this.streak = gs.get('deityCorner.streak', 0);
+    this.lastOfferingDate = gs.get('deityCorner.lastOfferingDate', '');
+  }
+
+  getConfig() {
+    const cfg = vscode.workspace.getConfiguration('deityCorner');
+    return {
+      festivalMode: cfg.get('festivalMode', 'auto'),
+      festivalPreview: cfg.get('festivalPreview', ''),
+      timezone: cfg.get('timezone', 'Asia/Kolkata'),
+      soundEnabled: cfg.get('soundEnabled', false),
+      reducedMotion: cfg.get('reducedMotion', false),
+      codingMilestones: cfg.get('codingMilestones', false),
+      customMediaFolder: String(cfg.get('customMediaFolder', '') || '').trim(),
+    };
+  }
+
+  getLocalRoots() {
+    const roots = [
+      vscode.Uri.file(path.join(this.context.extensionPath, 'media')),
+      vscode.Uri.file(path.join(this.context.extensionPath, 'webview')),
+    ];
+    const custom = this.getConfig().customMediaFolder;
+    if (custom && path.isAbsolute(custom) && fs.existsSync(custom)) {
+      roots.push(vscode.Uri.file(custom));
+    }
+    return roots;
+  }
+
+  resolveWebviewView(view) {
+    this.view = view;
+    this.renderHtml();
+    view.webview.onDidReceiveMessage((msg) => this.handleMessage(msg));
+    view.onDidDispose(() => {
+      this.view = null;
+    });
+  }
+
+  renderHtml() {
+    if (!this.view) return;
+    const wv = this.view.webview;
+    wv.options = {
+      enableScripts: true,
+      localResourceRoots: this.getLocalRoots(),
+    };
+    const nonce = crypto.randomBytes(16).toString('hex');
+    const styleUri = wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'webview', 'styles.css')));
+    const artUri = wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'webview', 'svgArt.js')));
+    const panelUri = wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'webview', 'panel.js')));
+
+    wv.html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${wv.cspSource} data:; style-src ${wv.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="${escapeHtml(styleUri.toString())}" />
+  <title>Deity Corner</title>
+</head>
+<body>
+  <div id="app" class="dc-app">
+    <div class="dc-search-row">
+      <input id="dcSearch" class="dc-input" type="search" placeholder="Search deity, vahan, or offering..." aria-label="Search 56 deities" />
+      <select id="dcFestSelect" class="dc-select" title="Preview festival theme" aria-label="Preview festival"></select>
+    </div>
+
+    <div id="dcCategories" class="dc-cats" role="tablist" aria-label="Deity categories"></div>
+
+    <div id="dcMilestone" class="dc-milestone dc-hidden">
+      <span id="dcMilestoneText"></span>
+      <button id="dcMilestoneDismiss" class="dc-mini-btn" type="button">Close</button>
+    </div>
+
+    <div id="dcFestBanner" class="dc-fest-banner dc-hidden">
+      <div>
+        <strong id="dcFestTitle"></strong>
+        <span id="dcFestSub" class="dc-muted"></span>
+      </div>
+      <div id="dcFestActions" class="dc-fest-actions">
+        <div id="dcFestSwitcher" class="dc-switcher"></div>
+        <button id="dcKeepChosen" class="dc-mini-btn" type="button" title="Keep your chosen deity during festivals">Keep Mine</button>
+      </div>
+    </div>
+
+    <div id="dcShrine" class="dc-shrine">
+      <div id="dcFestOverlay" class="dc-fest-overlay" aria-hidden="true"></div>
+
+      <div class="dc-shrine-head">
+        <button id="dcPrev" class="dc-icon-btn" type="button" title="Previous deity" aria-label="Previous deity">‹</button>
+        <div class="dc-title-wrap">
+          <div id="dcDeityName" class="dc-deity-name"></div>
+          <div id="dcDeityMeta" class="dc-muted"></div>
+        </div>
+        <button id="dcFav" class="dc-icon-btn" type="button" title="Pin favorite" aria-label="Pin favorite">☆</button>
+        <button id="dcNext" class="dc-icon-btn" type="button" title="Next deity" aria-label="Next deity">›</button>
+      </div>
+
+      <div class="dc-portrait-stage">
+        <div id="dcPetals" class="dc-petals" aria-hidden="true"></div>
+        <div id="dcAuraBurst" class="dc-aura-burst" aria-hidden="true"></div>
+        <div id="dcPortrait" class="dc-portrait"></div>
+        <div id="dcThali" class="dc-thali" aria-hidden="true">
+          <div class="dc-thali-plate"></div>
+          <div id="dcFlyingOffering" class="dc-flying-offering"></div>
+        </div>
+        <div id="dcDiyaCorner" class="dc-diya-corner" title="Click to toggle Aarti diya">
+          <div class="dc-diya-flame"></div>
+          <div class="dc-diya-bowl"></div>
+        </div>
+      </div>
+
+      <button id="dcVahanBadge" class="dc-vahan-badge" type="button" title="Click to greet companion">
+        <span id="dcVahanIcon" class="dc-vahan-icon"></span>
+        <span id="dcVahanText"></span>
+      </button>
+
+      <div id="dcBlessing" class="dc-blessing" role="status" aria-live="polite"></div>
+
+      <div class="dc-offerings-label">Offer Prasad / Chadhava</div>
+      <div id="dcOfferings" class="dc-offerings"></div>
+
+      <div class="dc-toolbar">
+        <button id="dcDiyaBtn" class="dc-tool-btn" type="button">🪔 Diya</button>
+        <button id="dcSoundBtn" class="dc-tool-btn" type="button">🔇 Bell</button>
+        <button id="dcMotionBtn" class="dc-tool-btn" type="button">✨ Motion</button>
+        <span id="dcStats" class="dc-stats">0 · 0d</span>
+      </div>
+    </div>
+
+    <div id="dcListWrap" class="dc-list-wrap">
+      <div class="dc-list-head">
+        <span id="dcCount">56 deities</span>
+        <span class="dc-muted">Click any to visit</span>
+      </div>
+      <div id="dcDeityList" class="dc-deity-list"></div>
+    </div>
+  </div>
+
+  <script nonce="${nonce}" src="${escapeHtml(artUri.toString())}"></script>
+  <script nonce="${nonce}" src="${escapeHtml(panelUri.toString())}"></script>
+</body>
+</html>`;
+  }
+
+  computeActiveFestival() {
+    const cfg = this.getConfig();
+    if (cfg.festivalMode === 'off') return null;
+    if (cfg.festivalMode === 'manual') {
+      return cfg.festivalPreview ? resolveActiveFestival(new Date(), cfg.timezone, cfg.festivalPreview) : null;
+    }
+    return resolveActiveFestival(new Date(), cfg.timezone, cfg.festivalPreview);
+  }
+
+  syncFestivalSelection(active) {
+    const festId = active && !active.isPreview ? active.festival.id : '';
+    if (festId && festId !== this.lastFestivalId) {
+      if (!this.lastFestivalId) {
+        this.previousDeityId = this.selectedDeityId;
+        this.context.globalState.update('deityCorner.previousDeityId', this.previousDeityId);
+      }
+      this.lastFestivalId = festId;
+      this.context.globalState.update('deityCorner.lastFestivalId', festId);
+      if (!this.keepChosen && active.featuredDeityId) {
+        this.selectedDeityId = active.featuredDeityId;
+        this.context.globalState.update('deityCorner.selectedDeityId', this.selectedDeityId);
+      }
+    } else if (!festId && this.lastFestivalId) {
+      this.lastFestivalId = '';
+      this.context.globalState.update('deityCorner.lastFestivalId', '');
+      if (this.previousDeityId && !this.keepChosen) {
+        this.selectedDeityId = this.previousDeityId;
+        this.previousDeityId = '';
+        this.context.globalState.update('deityCorner.selectedDeityId', this.selectedDeityId);
+        this.context.globalState.update('deityCorner.previousDeityId', '');
+      }
+    }
+  }
+
+  buildMediaMap() {
+    if (!this.view) return { deities: {}, vahans: {}, offerings: {}, festivals: {} };
+    const wv = this.view.webview;
+    const customFolder = this.getConfig().customMediaFolder;
+    const deities = {};
+    for (const d of DEITIES) {
+      const customPath = findCustomDeityPhoto(customFolder, d.id);
+      if (customPath) {
+        deities[d.id] = wv.asWebviewUri(vscode.Uri.file(customPath)).toString();
+      } else {
+        const svgPath = path.join(this.context.extensionPath, 'media', 'deities', `${d.id}.svg`);
+        if (fs.existsSync(svgPath)) deities[d.id] = wv.asWebviewUri(vscode.Uri.file(svgPath)).toString();
+      }
+    }
+    const loadDir = (sub) => {
+      const map = {};
+      const dir = path.join(this.context.extensionPath, 'media', sub);
+      if (!fs.existsSync(dir)) return map;
+      for (const file of fs.readdirSync(dir)) {
+        if (file.endsWith('.svg')) {
+          map[path.basename(file, '.svg')] = wv.asWebviewUri(vscode.Uri.file(path.join(dir, file))).toString();
+        }
+      }
+      return map;
+    };
+    return {
+      deities,
+      vahans: loadDir('vahans'),
+      offerings: loadDir('offerings'),
+      festivals: loadDir('festivals'),
+    };
+  }
+
+  buildStatePayload() {
+    const cfg = this.getConfig();
+    const activeFestival = this.computeActiveFestival();
+    this.syncFestivalSelection(activeFestival);
+
+    const effectiveDeityId =
+      activeFestival && activeFestival.isPreview && !this.keepChosen
+        ? activeFestival.featuredDeityId
+        : this.selectedDeityId;
+
+    const totalOfferings = Object.values(this.offeringsByDeity).reduce((a, b) => a + (Number(b) || 0), 0);
+
+    return {
+      categories: CATEGORIES,
+      deities: DEITIES,
+      festivals: FESTIVALS.map((f) => ({ id: f.id, name: f.name, deities: f.deities })),
+      selectedDeityId: getDeityById(effectiveDeityId).id,
+      favorites: this.favorites,
+      offeringsByDeity: this.offeringsByDeity,
+      totalOfferings,
+      streak: this.streak,
+      diyaLit: this.diyaLit,
+      keepChosen: this.keepChosen,
+      soundEnabled: cfg.soundEnabled,
+      reducedMotion: cfg.reducedMotion,
+      festivalMode: cfg.festivalMode,
+      festivalPreview: cfg.festivalPreview,
+      activeFestival,
+      milestoneBanner: this.milestoneBanner,
+      media: this.buildMediaMap(),
+    };
+  }
+
+  pushState() {
+    if (!this.view) return;
+    this.view.webview.postMessage({ type: 'state', payload: this.buildStatePayload() });
+  }
+
+  recordOffering(deityId) {
+    const cfg = this.getConfig();
+    const today = getDatePartsInTz(new Date(), cfg.timezone);
+    const prev = this.lastOfferingDate;
+    if (prev !== today.iso) {
+      if (prev) {
+        const [py, pm, pd] = prev.split('-').map(Number);
+        const prevEpoch = Math.floor(Date.UTC(py, pm - 1, pd) / 86400000);
+        this.streak = today.epochDay - prevEpoch === 1 ? this.streak + 1 : 1;
+      } else {
+        this.streak = 1;
+      }
+      this.lastOfferingDate = today.iso;
+      this.context.globalState.update('deityCorner.streak', this.streak);
+      this.context.globalState.update('deityCorner.lastOfferingDate', this.lastOfferingDate);
+    }
+    this.offeringsByDeity[deityId] = (this.offeringsByDeity[deityId] || 0) + 1;
+    this.context.globalState.update('deityCorner.offeringsByDeity', this.offeringsByDeity);
+  }
+
+  async handleMessage(msg) {
+    if (!msg || !msg.type) return;
+    const cfg = vscode.workspace.getConfiguration('deityCorner');
+    if (msg.type === 'ready') {
+      this.pushState();
+    } else if (msg.type === 'selectDeity') {
+      const deity = getDeityById(msg.id);
+      this.selectedDeityId = deity.id;
+      this.context.globalState.update('deityCorner.selectedDeityId', deity.id);
+      // Selecting a deity manually while previewing a festival keeps the festive frame with the chosen deity.
+      if (this.getConfig().festivalPreview) {
+        this.keepChosen = true;
+        this.context.globalState.update('deityCorner.keepChosen', true);
+      }
+      this.pushState();
+    } else if (msg.type === 'toggleFavorite') {
+      const id = getDeityById(msg.id).id;
+      const set = new Set(this.favorites);
+      if (set.has(id)) set.delete(id);
+      else set.add(id);
+      this.favorites = [...set];
+      this.context.globalState.update('deityCorner.favorites', this.favorites);
+      this.pushState();
+    } else if (msg.type === 'offerPrasad') {
+      const id = getDeityById(msg.id).id;
+      this.recordOffering(id);
+      this.milestoneBanner = '';
+      this.pushState();
+    } else if (msg.type === 'toggleDiya') {
+      this.diyaLit = !this.diyaLit;
+      this.context.globalState.update('deityCorner.diyaLit', this.diyaLit);
+      this.pushState();
+    } else if (msg.type === 'toggleSound') {
+      await cfg.update('soundEnabled', !cfg.get('soundEnabled', false), vscode.ConfigurationTarget.Global);
+      this.pushState();
+    } else if (msg.type === 'toggleMotion') {
+      await cfg.update('reducedMotion', !cfg.get('reducedMotion', false), vscode.ConfigurationTarget.Global);
+      this.pushState();
+    } else if (msg.type === 'toggleKeepChosen') {
+      this.keepChosen = !this.keepChosen;
+      this.context.globalState.update('deityCorner.keepChosen', this.keepChosen);
+      if (!this.keepChosen && this.lastFestivalId) {
+        const active = this.computeActiveFestival();
+        if (active) this.selectedDeityId = active.featuredDeityId;
+      }
+      this.pushState();
+    } else if (msg.type === 'setFestivalPreview') {
+      const nextPreview = String(msg.festivalId || '');
+      await cfg.update('festivalPreview', nextPreview, vscode.ConfigurationTarget.Global);
+      if (nextPreview) {
+        this.keepChosen = false;
+        this.context.globalState.update('deityCorner.keepChosen', false);
+      }
+      this.pushState();
+    } else if (msg.type === 'dismissMilestone') {
+      this.milestoneBanner = '';
+      this.pushState();
+    }
+  }
+
+  async checkMilestones() {
+    if (!this.getConfig().codingMilestones) return;
+    if (Date.now() - this.codingSinceMs >= 60 * 60 * 1000) {
+      this.codingSinceMs = Date.now();
+      this.milestoneBanner = '60 min of focused coding — take a gentle 30s stretch and offer a quick prasad.';
+      this.pushState();
+    }
+    for (const root of discoverGitRoots()) {
+      const sha = await getHeadSha(root);
+      const prev = this.lastCommitShas.get(root);
+      if (prev && sha && prev !== sha) {
+        this.milestoneBanner = `Clean commit in ${path.basename(root)} — take a breath and celebrate quietly.`;
+        this.pushState();
+      }
+      if (sha) this.lastCommitShas.set(root, sha);
+    }
+  }
+
+  async pickFestivalPreview() {
+    const items = [
+      { label: 'Auto (Today’s Calendar)', description: 'Clear preview override', id: '' },
+      ...FESTIVALS.map((f) => ({ label: f.name, description: f.specialOffering, id: f.id })),
+    ];
+    const picked = await vscode.window.showQuickPick(items, { placeHolder: 'Preview a festival decoration theme' });
+    if (!picked) return;
+    await vscode.workspace.getConfiguration('deityCorner').update('festivalPreview', picked.id, vscode.ConfigurationTarget.Global);
+    this.keepChosen = false;
+    this.context.globalState.update('deityCorner.keepChosen', false);
+    this.pushState();
+  }
+}
+
+function activate(context) {
+  const ctrl = new DeityCornerController(context);
+  context.subscriptions.push(
+    vscode.window.registerWebviewViewProvider('deityCorner.explorerView', ctrl),
+    vscode.commands.registerCommand('deityCorner.focus', () => vscode.commands.executeCommand('deityCorner.explorerView.focus')),
+    vscode.commands.registerCommand('deityCorner.lightDiya', async () => {
+      ctrl.diyaLit = !ctrl.diyaLit;
+      context.globalState.update('deityCorner.diyaLit', ctrl.diyaLit);
+      ctrl.pushState();
+    }),
+    vscode.commands.registerCommand('deityCorner.offerPrasad', () => {
+      if (ctrl.view) ctrl.view.webview.postMessage({ type: 'triggerPrimaryOffering' });
+    }),
+    vscode.commands.registerCommand('deityCorner.previewFestival', () => ctrl.pickFestivalPreview()),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('deityCorner.customMediaFolder')) ctrl.renderHtml();
+      else if (e.affectsConfiguration('deityCorner')) ctrl.pushState();
+    }),
+  );
+
+  const milestoneTimer = setInterval(() => {
+    if (vscode.window.state.focused) ctrl.checkMilestones();
+  }, 15000);
+  context.subscriptions.push({ dispose: () => clearInterval(milestoneTimer) });
+}
+
+module.exports = { activate, deactivate: () => {}, findCustomDeityPhoto };
