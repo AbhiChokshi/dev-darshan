@@ -70,7 +70,7 @@
       .sort((a, b) => {
         const fa = favSet.has(a.id) ? 1 : 0;
         const fb = favSet.has(b.id) ? 1 : 0;
-        return fa !== fb ? fb - fa : a.number - b.number;
+        return fa !== fb ? fb - fa : (a.rank || a.number) - (b.rank || b.number);
       });
   }
 
@@ -357,18 +357,18 @@
     const wrap = $('dcDeityList');
     wrap.innerHTML = '';
     const favSet = new Set(state.favorites || []);
-    for (const d of list) {
+    list.forEach((d, idx) => {
       const row = document.createElement('button');
       row.type = 'button';
       row.className = `dc-deity-row${d.id === state.selectedDeityId ? ' selected' : ''}`;
-      row.innerHTML = `<span>${favSet.has(d.id) ? '★ ' : ''}${d.number}. ${d.name}</span><span class="dc-muted">${d.vahan.split(' ')[0]}</span>`;
+      row.innerHTML = `<span>${favSet.has(d.id) ? '★ ' : ''}${idx + 1}. ${d.name}</span><span class="dc-muted">${d.vahan.split(' ')[0]}</span>`;
       row.addEventListener('click', () => {
         $('dcBlessing').textContent = d.blessing;
         vscode.postMessage({ type: 'selectDeity', id: d.id });
         window.scrollTo({ top: 0, behavior: isReducedMotion() ? 'auto' : 'smooth' });
       });
       wrap.appendChild(row);
-    }
+    });
   }
 
   function spawnPetalsAndSparkles() {
