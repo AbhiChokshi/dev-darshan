@@ -105,7 +105,7 @@ function getHeadSha(cwd) {
   });
 }
 
-class DeityCornerController {
+class DevDarshanController {
   constructor(context) {
     this.context = context;
     this.view = null;
@@ -117,19 +117,19 @@ class DeityCornerController {
     this.lastCursorPostMs = 0;
 
     const gs = context.globalState;
-    this.selectedDeityId = gs.get('deityCorner.selectedDeityId', 'ganesh-bhagwan');
-    this.previousDeityId = gs.get('deityCorner.previousDeityId', '');
-    this.lastFestivalId = gs.get('deityCorner.lastFestivalId', '');
-    this.favorites = gs.get('deityCorner.favorites', ['ganesh-bhagwan', 'shri-krishna', 'shiv-bhagwan']);
-    this.offeringsByDeity = gs.get('deityCorner.offeringsByDeity', {});
-    this.diyaLit = gs.get('deityCorner.diyaLit', true);
-    this.keepChosen = gs.get('deityCorner.keepChosen', false);
-    this.streak = gs.get('deityCorner.streak', 0);
-    this.lastOfferingDate = gs.get('deityCorner.lastOfferingDate', '');
+    this.selectedDeityId = gs.get('devDarshan.selectedDeityId', 'ganesh-bhagwan');
+    this.previousDeityId = gs.get('devDarshan.previousDeityId', '');
+    this.lastFestivalId = gs.get('devDarshan.lastFestivalId', '');
+    this.favorites = gs.get('devDarshan.favorites', ['ganesh-bhagwan', 'shri-krishna', 'shiv-bhagwan']);
+    this.offeringsByDeity = gs.get('devDarshan.offeringsByDeity', {});
+    this.diyaLit = gs.get('devDarshan.diyaLit', true);
+    this.keepChosen = gs.get('devDarshan.keepChosen', false);
+    this.streak = gs.get('devDarshan.streak', 0);
+    this.lastOfferingDate = gs.get('devDarshan.lastOfferingDate', '');
   }
 
   getConfig() {
-    const cfg = vscode.workspace.getConfiguration('deityCorner');
+    const cfg = vscode.workspace.getConfiguration('devDarshan');
     return {
       festivalMode: cfg.get('festivalMode', 'auto'),
       festivalPreview: cfg.get('festivalPreview', ''),
@@ -301,25 +301,25 @@ class DeityCornerController {
     if (festId && festId !== this.lastFestivalId) {
       if (!this.lastFestivalId) {
         this.previousDeityId = this.selectedDeityId;
-        this.context.globalState.update('deityCorner.previousDeityId', this.previousDeityId);
+        this.context.globalState.update('devDarshan.previousDeityId', this.previousDeityId);
       }
       this.lastFestivalId = festId;
-      this.context.globalState.update('deityCorner.lastFestivalId', festId);
+      this.context.globalState.update('devDarshan.lastFestivalId', festId);
       if (!this.keepChosen && active.featuredDeityId) {
         const cand = getDeityById(active.featuredDeityId);
         if (cand.active) {
           this.selectedDeityId = cand.id;
-          this.context.globalState.update('deityCorner.selectedDeityId', this.selectedDeityId);
+          this.context.globalState.update('devDarshan.selectedDeityId', this.selectedDeityId);
         }
       }
     } else if (!festId && this.lastFestivalId) {
       this.lastFestivalId = '';
-      this.context.globalState.update('deityCorner.lastFestivalId', '');
+      this.context.globalState.update('devDarshan.lastFestivalId', '');
       if (this.previousDeityId && !this.keepChosen) {
         this.selectedDeityId = this.previousDeityId;
         this.previousDeityId = '';
-        this.context.globalState.update('deityCorner.selectedDeityId', this.selectedDeityId);
-        this.context.globalState.update('deityCorner.previousDeityId', '');
+        this.context.globalState.update('devDarshan.selectedDeityId', this.selectedDeityId);
+        this.context.globalState.update('devDarshan.previousDeityId', '');
       }
     }
   }
@@ -444,11 +444,11 @@ class DeityCornerController {
         this.streak = 1;
       }
       this.lastOfferingDate = today.iso;
-      this.context.globalState.update('deityCorner.streak', this.streak);
-      this.context.globalState.update('deityCorner.lastOfferingDate', this.lastOfferingDate);
+      this.context.globalState.update('devDarshan.streak', this.streak);
+      this.context.globalState.update('devDarshan.lastOfferingDate', this.lastOfferingDate);
     }
     this.offeringsByDeity[deityId] = (this.offeringsByDeity[deityId] || 0) + 1;
-    this.context.globalState.update('deityCorner.offeringsByDeity', this.offeringsByDeity);
+    this.context.globalState.update('devDarshan.offeringsByDeity', this.offeringsByDeity);
   }
 
   disposeGlow() {
@@ -517,17 +517,17 @@ class DeityCornerController {
 
   async handleMessage(msg) {
     if (!msg || !msg.type) return;
-    const cfg = vscode.workspace.getConfiguration('deityCorner');
+    const cfg = vscode.workspace.getConfiguration('devDarshan');
     if (msg.type === 'ready') {
       this.pushState();
     } else if (msg.type === 'selectDeity') {
       const deity = getDeityById(msg.id);
       this.selectedDeityId = deity.id;
-      this.context.globalState.update('deityCorner.selectedDeityId', deity.id);
+      this.context.globalState.update('devDarshan.selectedDeityId', deity.id);
       // Selecting a deity manually while previewing a festival keeps the festive frame with the chosen deity.
       if (this.getConfig().festivalPreview) {
         this.keepChosen = true;
-        this.context.globalState.update('deityCorner.keepChosen', true);
+        this.context.globalState.update('devDarshan.keepChosen', true);
       }
       this.pushState();
     } else if (msg.type === 'toggleFavorite') {
@@ -536,7 +536,7 @@ class DeityCornerController {
       if (set.has(id)) set.delete(id);
       else set.add(id);
       this.favorites = [...set];
-      this.context.globalState.update('deityCorner.favorites', this.favorites);
+      this.context.globalState.update('devDarshan.favorites', this.favorites);
       this.pushState();
     } else if (msg.type === 'offerPrasad') {
       const id = getDeityById(msg.id).id;
@@ -548,7 +548,7 @@ class DeityCornerController {
       this.triggerWindowBlessingGlow(msg.id);
     } else if (msg.type === 'toggleDiya') {
       this.diyaLit = !this.diyaLit;
-      this.context.globalState.update('deityCorner.diyaLit', this.diyaLit);
+      this.context.globalState.update('devDarshan.diyaLit', this.diyaLit);
       this.pushState();
     } else if (msg.type === 'toggleSound') {
       await cfg.update('soundEnabled', !cfg.get('soundEnabled', false), vscode.ConfigurationTarget.Global);
@@ -558,7 +558,7 @@ class DeityCornerController {
       this.pushState();
     } else if (msg.type === 'toggleKeepChosen') {
       this.keepChosen = !this.keepChosen;
-      this.context.globalState.update('deityCorner.keepChosen', this.keepChosen);
+      this.context.globalState.update('devDarshan.keepChosen', this.keepChosen);
       if (!this.keepChosen && this.lastFestivalId) {
         const active = this.computeActiveFestival();
         if (active) this.selectedDeityId = active.featuredDeityId;
@@ -569,7 +569,7 @@ class DeityCornerController {
       await cfg.update('festivalPreview', nextPreview, vscode.ConfigurationTarget.Global);
       if (nextPreview) {
         this.keepChosen = false;
-        this.context.globalState.update('deityCorner.keepChosen', false);
+        this.context.globalState.update('devDarshan.keepChosen', false);
       }
       this.pushState();
     } else if (msg.type === 'dismissMilestone') {
@@ -603,28 +603,28 @@ class DeityCornerController {
     ];
     const picked = await vscode.window.showQuickPick(items, { placeHolder: 'Preview a festival decoration theme' });
     if (!picked) return;
-    await vscode.workspace.getConfiguration('deityCorner').update('festivalPreview', picked.id, vscode.ConfigurationTarget.Global);
+    await vscode.workspace.getConfiguration('devDarshan').update('festivalPreview', picked.id, vscode.ConfigurationTarget.Global);
     this.keepChosen = false;
-    this.context.globalState.update('deityCorner.keepChosen', false);
+    this.context.globalState.update('devDarshan.keepChosen', false);
     this.pushState();
   }
 }
 
 function activate(context) {
-  const ctrl = new DeityCornerController(context);
+  const ctrl = new DevDarshanController(context);
   context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider('deityCorner.explorerView', ctrl),
-    vscode.commands.registerCommand('deityCorner.focus', () => vscode.commands.executeCommand('deityCorner.explorerView.focus')),
-    vscode.commands.registerCommand('deityCorner.lightDiya', async () => {
+    vscode.window.registerWebviewViewProvider('devDarshan.explorerView', ctrl),
+    vscode.commands.registerCommand('devDarshan.focus', () => vscode.commands.executeCommand('devDarshan.explorerView.focus')),
+    vscode.commands.registerCommand('devDarshan.lightDiya', async () => {
       ctrl.diyaLit = !ctrl.diyaLit;
-      context.globalState.update('deityCorner.diyaLit', ctrl.diyaLit);
+      context.globalState.update('devDarshan.diyaLit', ctrl.diyaLit);
       ctrl.pushState();
     }),
-    vscode.commands.registerCommand('deityCorner.offerPrasad', () => {
+    vscode.commands.registerCommand('devDarshan.offerPrasad', () => {
       if (ctrl.view) ctrl.view.webview.postMessage({ type: 'triggerPrimaryOffering' });
     }),
-    vscode.commands.registerCommand('deityCorner.previewFestival', () => ctrl.pickFestivalPreview()),
-    vscode.commands.registerCommand('deityCorner.giveAashirvad', () => ctrl.triggerWindowBlessingGlow(ctrl.selectedDeityId)),
+    vscode.commands.registerCommand('devDarshan.previewFestival', () => ctrl.pickFestivalPreview()),
+    vscode.commands.registerCommand('devDarshan.giveAashirvad', () => ctrl.triggerWindowBlessingGlow(ctrl.selectedDeityId)),
     vscode.window.onDidChangeActiveTextEditor(() => ctrl.postEditorEvent('editorChanged')),
     vscode.window.onDidChangeTextEditorSelection((e) => ctrl.postCursorTrack(e)),
     vscode.workspace.onDidSaveTextDocument(() => ctrl.postEditorEvent('fileSaved')),
@@ -638,8 +638,8 @@ function activate(context) {
       }
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration('deityCorner.customMediaFolder')) ctrl.renderHtml();
-      else if (e.affectsConfiguration('deityCorner')) ctrl.pushState();
+      if (e.affectsConfiguration('devDarshan.customMediaFolder')) ctrl.renderHtml();
+      else if (e.affectsConfiguration('devDarshan')) ctrl.pushState();
     }),
   );
 

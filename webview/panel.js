@@ -1,4 +1,4 @@
-// Deity Corner Webview controller — simple hero-first UI, no horizontal scrollbars.
+// Dev Darshan Webview controller — simple hero-first UI, no horizontal scrollbars.
 // Mounts real-time Three.js r188 3D stage when WebGL is available & Motion is on;
 // cleanly disposes and falls back to 2D portrait (portrait-3d.jpg / layered sprites / SVG) on hide, calm mode, or WebGL fallback.
 (function () {

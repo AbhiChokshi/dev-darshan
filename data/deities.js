@@ -1,4 +1,4 @@
-// Complete, respectful dataset of 56 well-known Hindu deities for Deity Corner.
+// Complete, respectful dataset of 56 well-known Hindu deities for Dev Darshan.
 // Acceptance kinds strictly follow traditional lore:
 //   - "sweet":    traditional sweets / fruits tasted happily
 //   - "drink":    kheer / panchamrit / lassi / panakam / milk / sharbat sipped gently

@@ -1,13 +1,13 @@
 {
-  "name": "deity-corner",
+  "name": "dev-darshan",
   "displayName": "Dev Darshan — Sanatan Mandir",
   "description": "A serene, respectful, offline-first Sanatan Mandir inside the Explorer sidebar featuring 56 Hindu deities with sculpted Three.js 3D mudras, personality-matched darshan & aashirvad animations, vahan companions, 2026–2035 festival auto-switch, and gentle editor-wide blessing glow.",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "publisher": "AbhiChokshi",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/AbhiChokshi/deity-corner.git"
+    "url": "https://github.com/AbhiChokshi/dev-darshan.git"
   },
   "engines": {
     "vscode": "^1.85.0"
@@ -15,12 +15,12 @@
   "categories": ["Visualization", "Other"],
   "keywords": ["dev-darshan", "sanatan", "mandir", "darshan", "aashirvad", "bhakti", "hindu", "explorer", "festivals", "navratri", "diwali", "offline", "threejs", "3d", "webgl", "antigravity", "cursor"],
   "activationEvents": [
-    "onView:deityCorner.explorerView",
-    "onCommand:deityCorner.focus",
-    "onCommand:deityCorner.lightDiya",
-    "onCommand:deityCorner.previewFestival",
-    "onCommand:deityCorner.offerPrasad",
-    "onCommand:deityCorner.giveAashirvad"
+    "onView:devDarshan.explorerView",
+    "onCommand:devDarshan.focus",
+    "onCommand:devDarshan.lightDiya",
+    "onCommand:devDarshan.previewFestival",
+    "onCommand:devDarshan.offerPrasad",
+    "onCommand:devDarshan.giveAashirvad"
   ],
   "main": "./extension.js",
   "contributes": {
@@ -28,60 +28,60 @@
       "explorer": [
         {
           "type": "webview",
-          "id": "deityCorner.explorerView",
+          "id": "devDarshan.explorerView",
           "name": "Dev Darshan",
           "contextualTitle": "Dev Darshan"
         }
       ]
     },
     "commands": [
-      { "command": "deityCorner.focus", "title": "Dev Darshan: Open Mandir in Explorer" },
-      { "command": "deityCorner.offerPrasad", "title": "Dev Darshan: Offer Primary Prasad" },
-      { "command": "deityCorner.lightDiya", "title": "Dev Darshan: Toggle Aarti Diya" },
-      { "command": "deityCorner.previewFestival", "title": "Dev Darshan: Preview Festival Theme" },
-      { "command": "deityCorner.giveAashirvad", "title": "Dev Darshan: Give Aashirvad Window Glow" }
+      { "command": "devDarshan.focus", "title": "Dev Darshan: Open Mandir in Explorer" },
+      { "command": "devDarshan.offerPrasad", "title": "Dev Darshan: Offer Primary Prasad" },
+      { "command": "devDarshan.lightDiya", "title": "Dev Darshan: Toggle Aarti Diya" },
+      { "command": "devDarshan.previewFestival", "title": "Dev Darshan: Preview Festival Theme" },
+      { "command": "devDarshan.giveAashirvad", "title": "Dev Darshan: Give Aashirvad Window Glow" }
     ],
     "configuration": {
       "title": "Dev Darshan",
       "properties": {
-        "deityCorner.festivalMode": {
+        "devDarshan.festivalMode": {
           "type": "string",
           "enum": ["auto", "manual", "off"],
           "default": "auto",
           "description": "Automatic festival detection and decoration mode (offline 2026–2035 Panchang table)."
         },
-        "deityCorner.festivalPreview": {
+        "devDarshan.festivalPreview": {
           "type": "string",
           "default": "",
           "description": "Optional festival ID override to preview decorations on any day (e.g., diwali, sharad-navratri, rath-yatra)."
         },
-        "deityCorner.timezone": {
+        "devDarshan.timezone": {
           "type": "string",
           "enum": ["Asia/Kolkata", "local"],
           "default": "Asia/Kolkata",
           "description": "Timezone used for offline festival date matching (IST by default)."
         },
-        "deityCorner.soundEnabled": {
+        "devDarshan.soundEnabled": {
           "type": "boolean",
           "default": false,
           "description": "Enable optional soft synthesized brass ghanti (bell) chime on diya/prasad (muted by default)."
         },
-        "deityCorner.reducedMotion": {
+        "devDarshan.reducedMotion": {
           "type": "boolean",
           "default": false,
           "description": "Use calm fade/glow fallbacks instead of motion animations."
         },
-        "deityCorner.codingMilestones": {
+        "devDarshan.codingMilestones": {
           "type": "boolean",
           "default": false,
           "description": "Show a gentle stretch & prasad reminder on Git commit or after 60 minutes of coding."
         },
-        "deityCorner.windowBlessingGlow": {
+        "devDarshan.windowBlessingGlow": {
           "type": "boolean",
           "default": true,
           "description": "Show a brief soft golden window-wide aashirvad shimmer across visible editors when blessing is given (auto-disabled under reduced motion)."
         },
-        "deityCorner.customMediaFolder": {
+        "devDarshan.customMediaFolder": {
           "type": "string",
           "default": "",
           "description": "Optional absolute folder path containing <deity-id>.png / .jpg / .webp personal artwork overrides."

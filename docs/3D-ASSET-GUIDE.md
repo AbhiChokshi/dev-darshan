@@ -4,7 +4,7 @@ Dev Darshan renders **real sculpted temple murtis** first (`media/deities/<id>.g
 
 ## Drop-In `.glb` Locations
 Place any Blender-, Tripo-, or Meshy-exported `.glb` (optionally Draco- or meshopt-compressed) at:
-- `media/deities/<id>.glb` (built-in) or `<deityCorner.customMediaFolder>/<id>.glb` (user override).
+- `media/deities/<id>.glb` (built-in) or `<devDarshan.customMediaFolder>/<id>.glb` (user override).
 
 ## Expected Animation Clips (`AnimationMixer`)
 - `idle` — calm breathing, gentle cloth/flame poise (looped).
