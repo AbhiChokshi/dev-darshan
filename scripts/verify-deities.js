@@ -2,7 +2,9 @@
 // Confirms exact count, strict MATA_GRACE guard (zero playful winking for any Mata/Devi),
 // exact PLAYFUL_LEELA allowlist, and complete iconographic 3D specs.
 const assert = require('node:assert/strict');
-const { DEITIES } = require('../data/deities');
+const fs = require('node:fs');
+const path = require('node:path');
+const { DEITIES, ACTIVE_DEITIES } = require('../data/deities');
 
 const MATA_RE = /\b(Mata|Rani|Devi|Sita|Radha|Rukmini|Ashok Sundari|Shailaputri|Brahmacharini|Chandraghanta|Kushmanda|Skandamata|Katyayani|Kalaratri|Mahagauri|Siddhidatri)\b/i;
 const ALLOWED_PLAYFUL = new Set([
@@ -50,7 +52,19 @@ for (const d of DEITIES) {
 }
 
 assert.equal(playfulCount, 5, `Expected exactly 5 PLAYFUL_LEELA deities, got ${playfulCount}`);
-console.log(`PASS verify-deities: total=${DEITIES.length} PLAYFUL_LEELA=${playfulCount} MATA_GRACE=${mataCount} SERENE_BLESSING=${sereneCount}`);
+assert.equal(ACTIVE_DEITIES.length, 10, `Expected Top 10 active slots, got ${ACTIVE_DEITIES.length}`);
+const hanuman = DEITIES.find((d) => d.id === 'hanuman-ji');
+assert.ok(hanuman && /vanara/i.test(hanuman.murtiSpec || '') && /gada/i.test(hanuman.murtiSpec || ''), 'Hanuman Ji murtiSpec iconography must be documented');
+
+const mediaRoot = path.resolve(__dirname, '..', 'media', 'deities');
+const ready = ACTIVE_DEITIES.filter((d) =>
+  ['.glb', '.webp', '.png', '.jpg'].some((ext) => fs.existsSync(path.join(mediaRoot, `${d.id}${ext}`)) || fs.existsSync(path.join(mediaRoot, d.id, `portrait-3d${ext}`))),
+);
+const pending = ACTIVE_DEITIES.filter((d) => !ready.includes(d));
+
+console.log(`PASS verify-deities: total=${DEITIES.length} top10Slots=${ACTIVE_DEITIES.length} readyPlatesOrGlb=${ready.length} PLAYFUL_LEELA=${playfulCount} MATA_GRACE=${mataCount} SERENE_BLESSING=${sereneCount}`);
+console.log(`Active ready in UI (${ready.length}): ${ready.map((d) => d.name).join(', ')}`);
+if (pending.length) console.log(`Pending real .glb/portrait (${pending.length}): ${pending.map((d) => d.name).join(', ')}`);
 console.log(`PLAYFUL_LEELA: ${DEITIES.filter((d) => d.animProfile === 'PLAYFUL_LEELA').map((d) => d.name).join(', ')}`);
 console.log(`MATA_GRACE zero-wink check: ${mataCount}/${mataCount} OK`);
 console.log(`Iconography fields (arms, skinHex, garmentHex, accentHex, crownStyle, tilakStyle, attributes, vahan, offerings>=2): 56/56 OK`);

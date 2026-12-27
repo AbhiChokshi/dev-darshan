@@ -1087,6 +1087,25 @@ const RICH_TONE_OVERRIDES = {
   'balram-ji':            { skinHex: '#E8DACB', garmentHex: '#1D4ED8', accentHex: '#EAB308' },
 };
 
+// Top 10 active deities shown in the UI selector until remaining 46 receive classical .glb / portrait assets.
+const TOP_10_ORDER = [
+  'ganesh-bhagwan',
+  'shiv-bhagwan',
+  'shri-krishna',
+  'hanuman-ji',
+  'shri-ram',
+  'shri-vishnu',
+  'lakshmi-mata',
+  'durga-mata',
+  'saraswati-mata',
+  'kartikeya-murugan',
+];
+
+const ICONOGRAPHY_NOTES = {
+  'hanuman-ji': 'Strong dignified vanara facial structure (defined brow ridge, calm resolute eyes, respectful jawline), matte sindoor-vermilion finish, ornate gold kirita mukut, heavy round ear kundalas, sacred janeu thread, red-gold silk dhoti, and detailed ribbed golden gada resting on his shoulder.',
+  'shiv-bhagwan': 'Serene karpura-gaura camphor-blue finish, tripundra + vertical third eye, tall jata with silver crescent moon AND flowing Ganga stream, Vasuki Nag coiled around neck, rudraksha malas, trishul with damru, tiger-skin drape, and Nandi beside the lotus pedestal.',
+};
+
 for (const d of DEITIES) {
   if (TRADITIONAL_VAHAN_NAMES[d.vahan]) d.vahan = TRADITIONAL_VAHAN_NAMES[d.vahan];
   const spec = ICONOGRAPHY[d.id];
@@ -1103,6 +1122,10 @@ for (const d of DEITIES) {
     d.attributes = spec.attributes;
     d.blessingText = d.blessing;
     d.acceptanceText = spec.acceptText;
+    if (ICONOGRAPHY_NOTES[d.id]) d.murtiSpec = ICONOGRAPHY_NOTES[d.id];
+    const rankIdx = TOP_10_ORDER.indexOf(d.id);
+    d.active = rankIdx >= 0;
+    d.rank = rankIdx >= 0 ? rankIdx + 1 : 10 + d.number;
     // Keep legacy SVG visual palette synchronized with verified iconography
     d.visual.skin = d.skinHex;
     d.visual.robe = d.garmentHex;
@@ -1110,8 +1133,10 @@ for (const d of DEITIES) {
   }
 }
 
+const ACTIVE_DEITIES = DEITIES.filter((d) => d.active).sort((a, b) => a.rank - b.rank);
+
 function getDeityById(id) {
-  return DEITIES.find((d) => d.id === id) || DEITIES[0];
+  return DEITIES.find((d) => d.id === id) || ACTIVE_DEITIES[0] || DEITIES[0];
 }
 
 function searchDeities(query, category = 'All', favoriteIds = []) {
@@ -1137,4 +1162,4 @@ function searchDeities(query, category = 'All', favoriteIds = []) {
   });
 }
 
-module.exports = { CATEGORIES, DEITIES, slugify, getDeityById, searchDeities };
+module.exports = { CATEGORIES, DEITIES, ACTIVE_DEITIES, TOP_10_ORDER, slugify, getDeityById, searchDeities };

@@ -159,7 +159,8 @@
     }
 
     const glbUri = (state.media && state.media.glbs && state.media.glbs[deity.id]) || '';
-    const nextKey = `${deity.id}|${glbUri}`;
+    const plateUri = (state.media && state.media.plates && state.media.plates[deity.id]) || '';
+    const nextKey = `${deity.id}|${glbUri}|${plateUri}`;
 
     if (scene3d) {
       scene3d.resume();
@@ -169,7 +170,7 @@
       scene3d.setReducedMotion(false);
       if (mountedKey !== nextKey) {
         mountedKey = nextKey;
-        scene3d.setDeity(deity, glbUri);
+        scene3d.setDeity(deity, glbUri, plateUri);
       }
       return;
     }
@@ -225,10 +226,11 @@
         scene3d.setReducedMotion(false);
       }
       const latestGlb = (state.media && state.media.glbs && state.media.glbs[latest.id]) || '';
-      const latestKey = `${latest.id}|${latestGlb}`;
+      const latestPlate = (state.media && state.media.plates && state.media.plates[latest.id]) || '';
+      const latestKey = `${latest.id}|${latestGlb}|${latestPlate}`;
       if (mountedKey !== latestKey) {
         mountedKey = latestKey;
-        scene3d.setDeity(latest, latestGlb);
+        scene3d.setDeity(latest, latestGlb, latestPlate);
       }
     });
   }

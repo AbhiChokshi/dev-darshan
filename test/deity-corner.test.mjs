@@ -149,7 +149,9 @@ test('offline Three.js r188 bundle, import map, and scene3d follow r188 rules wi
   assert.ok(!sceneSrc.includes('PCFSoftShadowMap'), 'scene3d.js must not use deprecated PCFSoftShadowMap');
   assert.ok(sceneSrc.includes('setAnimationLoop'), 'scene3d.js must use setAnimationLoop');
   assert.ok(sceneSrc.includes('forceContextLoss'), 'scene3d.js must release WebGL context on dispose');
-  assert.ok(sceneSrc.includes('RoundedBoxGeometry') && sceneSrc.includes('buildDeityHands'), 'scene3d.js must build articulated hands');
+  assert.ok(sceneSrc.includes('RoundedBoxGeometry') && sceneSrc.includes('buildMarigoldToran'), 'scene3d.js must build sculpted 3D temple arch with marigold toran');
+  assert.ok(!sceneSrc.includes('buildDeitySculpt'), 'scene3d.js must NOT use primitive sphere/cone deity heads');
+  assert.ok(sceneSrc.includes('playful_leela') && sceneSrc.includes('bless_abhaya') && sceneSrc.includes('accept_offering'), 'scene3d.js must bind named GLTF clips');
   assert.ok(sceneSrc.includes('UnrealBloomPass') && sceneSrc.includes('DRACOLoader') && sceneSrc.includes('MeshoptDecoder'), 'scene3d.js must wire bloom, Draco, and Meshopt');
   assert.ok(sceneSrc.includes('MATA_GRACE') && sceneSrc.includes('PLAYFUL_LEELA') && sceneSrc.includes('SERENE_BLESSING'), 'scene3d.js must enforce all 3 animProfiles');
   assert.ok(sceneSrc.includes('MathUtils.damp'), 'scene3d.js must damp-interpolate transitions');
@@ -158,7 +160,7 @@ test('offline Three.js r188 bundle, import map, and scene3d follow r188 rules wi
   const extSrc = fs.readFileSync(path.join(root, 'extension.js'), 'utf8');
   assert.ok(extSrc.includes('type="importmap"'), 'extension.js must emit a nonce import map');
   assert.ok(extSrc.includes('connect-src') && extSrc.includes("'wasm-unsafe-eval'"), 'extension.js CSP must support GLTFLoader & Draco WASM');
-  assert.ok(extSrc.includes('resolveDeityGlb'), 'extension.js must resolve custom .glb models');
+  assert.ok(extSrc.includes('resolveDeityGlb') && extSrc.includes('resolveDeityPortraitPlate'), 'extension.js must resolve custom .glb and portrait plate assets');
   assert.ok(extSrc.includes('onDidChangeVisibility'), 'extension.js must pause WebGL on view hide');
   assert.ok(extSrc.includes('triggerWindowBlessingGlow') && extSrc.includes('onDidSaveTextDocument') && extSrc.includes('onDidChangeTextEditorSelection'), 'extension.js must trigger window glow & cursor gaze');
   assert.ok(sceneSrc.includes('setGazeTarget') && sceneSrc.includes('ringOuter') && sceneSrc.includes('onRingWave'), 'scene3d.js must implement 3-source gaze and synced expanding blessing ring');
@@ -168,9 +170,10 @@ test('offline Three.js r188 bundle, import map, and scene3d follow r188 rules wi
   assert.match(pkg.displayName, /Dev Darshan/i);
   assert.equal(pkg.contributes.views.explorer[0].name, 'Dev Darshan');
 
-  const fallback3dIds = ['ganesh-bhagwan', 'shiv-bhagwan', 'shri-krishna', 'kartikeya-murugan', 'hanuman-ji', 'lakshmi-mata'];
+  const fallback3dIds = ['ganesh-bhagwan', 'shiv-bhagwan', 'shri-krishna', 'kartikeya-murugan', 'hanuman-ji', 'lakshmi-mata', 'saraswati-mata'];
   for (const id of fallback3dIds) {
-    assert.ok(fs.existsSync(path.join(root, 'media', 'deities', id, 'portrait-3d.jpg')), `Missing fallback 3D render: ${id}`);
+    assert.ok(fs.existsSync(path.join(root, 'media', 'deities', id, 'portrait-3d.jpg')), `Missing classical portrait plate: ${id}`);
   }
+  assert.ok(fs.existsSync(path.join(root, 'docs', '3D-ASSET-GUIDE.md')), 'Missing 3D-ASSET-GUIDE.md');
   assert.ok(fs.existsSync(path.join(root, 'media', 'offerings', 'laddu.jpg')), 'Missing laddu.jpg 3D icon');
 });

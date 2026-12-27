@@ -3,7 +3,7 @@ const { execFile } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { CATEGORIES, DEITIES, getDeityById } = require('./data/deities');
+const { CATEGORIES, DEITIES, ACTIVE_DEITIES, getDeityById } = require('./data/deities');
 const { FESTIVALS, getDatePartsInTz, resolveActiveFestival } = require('./data/festivals');
 
 const CUSTOM_EXTS = ['.webp', '.png', '.jpg', '.jpeg'];
@@ -46,6 +46,15 @@ function resolveDeity3DAssets(searchDirs, deityId, toUri) {
     return { mode: 'single3d', uri: toUri(single) };
   }
   return null;
+}
+
+function resolveDeityPortraitPlate(searchDirs, deityId, toUri) {
+  if (!deityId || !/^[a-z0-9-]+$/.test(deityId)) return '';
+  const hit = findInDirs(searchDirs, [
+    `${deityId}.webp`, `${deityId}.png`, `${deityId}.jpg`, `${deityId}.jpeg`,
+    path.join(deityId, 'portrait-3d.webp'), path.join(deityId, 'portrait-3d.png'), path.join(deityId, 'portrait-3d.jpg'),
+  ]);
+  return hit ? toUri(hit) : '';
 }
 
 function resolveDeityGlb(searchDirs, deityId, toUri) {
@@ -248,7 +257,7 @@ class DeityCornerController {
 
     <div class="dc-controls-card">
       <div class="dc-search-row">
-        <input id="dcSearch" class="dc-input" type="search" placeholder="Search 56 deities, vahan, offering..." aria-label="Search 56 deities" />
+        <input id="dcSearch" class="dc-input" type="search" placeholder="Search deities, vahan, offering..." aria-label="Search deities" />
         <select id="dcCategory" class="dc-select" title="Filter category" aria-label="Filter category"></select>
         <select id="dcFestSelect" class="dc-select" title="Preview festival theme" aria-label="Preview festival"></select>
       </div>
@@ -287,8 +296,11 @@ class DeityCornerController {
       this.lastFestivalId = festId;
       this.context.globalState.update('deityCorner.lastFestivalId', festId);
       if (!this.keepChosen && active.featuredDeityId) {
-        this.selectedDeityId = active.featuredDeityId;
-        this.context.globalState.update('deityCorner.selectedDeityId', this.selectedDeityId);
+        const cand = getDeityById(active.featuredDeityId);
+        if (cand.active) {
+          this.selectedDeityId = cand.id;
+          this.context.globalState.update('deityCorner.selectedDeityId', this.selectedDeityId);
+        }
       }
     } else if (!festId && this.lastFestivalId) {
       this.lastFestivalId = '';
@@ -303,7 +315,7 @@ class DeityCornerController {
   }
 
   buildMediaMap() {
-    if (!this.view) return { deities: {}, glbs: {}, assets3d: {}, vahans: {}, offerings: {}, festivals: {} };
+    if (!this.view) return { deities: {}, glbs: {}, plates: {}, assets3d: {}, vahans: {}, offerings: {}, festivals: {} };
     const wv = this.view.webview;
     const customFolder = this.getConfig().customMediaFolder;
     const builtInDeitiesDir = path.join(this.context.extensionPath, 'media', 'deities');
@@ -311,10 +323,17 @@ class DeityCornerController {
     const toUri = (p) => wv.asWebviewUri(vscode.Uri.file(p)).toString();
     const deities = {};
     const glbs = {};
+    const plates = {};
     const assets3d = {};
-    for (const d of DEITIES) {
+    const visibleDeities = ACTIVE_DEITIES.filter((d) => {
       const glbUri = resolveDeityGlb(search3dDirs, d.id, toUri);
       if (glbUri) glbs[d.id] = glbUri;
+      const plateUri = resolveDeityPortraitPlate(search3dDirs, d.id, toUri);
+      if (plateUri) plates[d.id] = plateUri;
+      return Boolean(glbUri || plateUri);
+    });
+    const listToShow = visibleDeities.length > 0 ? visibleDeities : ACTIVE_DEITIES;
+    for (const d of listToShow) {
       const layered = resolveDeity3DAssets(search3dDirs, d.id, toUri);
       if (layered) assets3d[d.id] = layered;
       const customPath = findCustomDeityPhoto(customFolder, d.id);
@@ -344,11 +363,13 @@ class DeityCornerController {
     return {
       deities,
       glbs,
+      plates,
       dracoBaseUri: wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'media', 'vendor', 'three', 'libs', 'draco', 'gltf'))) + '/',
       assets3d,
       vahans: loadDir('vahans'),
       offerings: loadDir('offerings'),
       festivals: loadDir('festivals'),
+      activeIds: listToShow.map((d) => d.id),
     };
   }
 
@@ -357,18 +378,23 @@ class DeityCornerController {
     const activeFestival = this.computeActiveFestival();
     this.syncFestivalSelection(activeFestival);
 
-    const effectiveDeityId =
+    const media = this.buildMediaMap();
+    const readyDeities = ACTIVE_DEITIES.filter((d) => (media.activeIds || []).includes(d.id));
+    const shownDeities = readyDeities.length > 0 ? readyDeities : ACTIVE_DEITIES;
+    const rawEffective =
       activeFestival && activeFestival.isPreview && !this.keepChosen
         ? activeFestival.featuredDeityId
         : this.selectedDeityId;
+    const effMatch = shownDeities.find((d) => d.id === rawEffective);
+    const effectiveDeityId = effMatch ? effMatch.id : shownDeities[0].id;
 
     const totalOfferings = Object.values(this.offeringsByDeity).reduce((a, b) => a + (Number(b) || 0), 0);
 
     return {
       categories: CATEGORIES,
-      deities: DEITIES,
+      deities: shownDeities,
       festivals: FESTIVALS.map((f) => ({ id: f.id, name: f.name, deities: f.deities })),
-      selectedDeityId: getDeityById(effectiveDeityId).id,
+      selectedDeityId: effectiveDeityId,
       favorites: this.favorites,
       offeringsByDeity: this.offeringsByDeity,
       totalOfferings,
@@ -382,7 +408,7 @@ class DeityCornerController {
       festivalPreview: cfg.festivalPreview,
       activeFestival,
       milestoneBanner: this.milestoneBanner,
-      media: this.buildMediaMap(),
+      media,
     };
   }
 
@@ -609,4 +635,4 @@ function activate(context) {
   context.subscriptions.push({ dispose: () => { clearInterval(milestoneTimer); ctrl.disposeGlow(); } });
 }
 
-module.exports = { activate, deactivate: () => {}, findCustomDeityPhoto, resolveDeity3DAssets, resolveDeityGlb };
+module.exports = { activate, deactivate: () => {}, findCustomDeityPhoto, resolveDeity3DAssets, resolveDeityGlb, resolveDeityPortraitPlate };
