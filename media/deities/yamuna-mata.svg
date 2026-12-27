@@ -16,20 +16,20 @@
         <stop offset="100%" stop-color="#93C5FD" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="skin-yamuna-mata" cx="36%" cy="30%" r="68%">
-        <stop offset="0%" stop-color="#c1d2e2"/>
-        <stop offset="48%" stop-color="#8FB4D9"/>
-        <stop offset="86%" stop-color="#869ab6"/>
-        <stop offset="100%" stop-color="#728197"/>
+        <stop offset="0%" stop-color="#b9cce0"/>
+        <stop offset="48%" stop-color="#7FA9D6"/>
+        <stop offset="86%" stop-color="#7991b4"/>
+        <stop offset="100%" stop-color="#687995"/>
       </radialGradient>
       <radialGradient id="earL-yamuna-mata" cx="35%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#c1d2e2"/>
-        <stop offset="65%" stop-color="#8FB4D9"/>
-        <stop offset="100%" stop-color="#728197"/>
+        <stop offset="0%" stop-color="#b9cce0"/>
+        <stop offset="65%" stop-color="#7FA9D6"/>
+        <stop offset="100%" stop-color="#687995"/>
       </radialGradient>
       <radialGradient id="earR-yamuna-mata" cx="65%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#c1d2e2"/>
-        <stop offset="65%" stop-color="#8FB4D9"/>
-        <stop offset="100%" stop-color="#728197"/>
+        <stop offset="0%" stop-color="#b9cce0"/>
+        <stop offset="65%" stop-color="#7FA9D6"/>
+        <stop offset="100%" stop-color="#687995"/>
       </radialGradient>
       <linearGradient id="robe-yamuna-mata" x1="0.15" y1="0" x2="0.85" y2="1">
         <stop offset="0%" stop-color="#5c80e3"/>

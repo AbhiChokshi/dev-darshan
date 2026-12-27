@@ -115,36 +115,57 @@ test('all generated offline SVG assets exist on disk with 3D shading and blink/w
   }
 });
 
-test('offline Three.js r188 bundle, import map, and 3D stage follow r188 rules with zero CDN URLs', () => {
+test('offline Three.js r188 bundle, import map, and scene3d follow r188 rules with zero CDN URLs', () => {
   const requiredVendor = [
     'three.module.js',
     'three.core.js',
     'loaders/GLTFLoader.js',
+    'loaders/DRACOLoader.js',
+    'libs/meshopt_decoder.module.js',
+    'libs/draco/gltf/draco_decoder.wasm',
+    'libs/draco/gltf/draco_wasm_wrapper.js',
+    'geometries/RoundedBoxGeometry.js',
     'environments/RoomEnvironment.js',
+    'postprocessing/EffectComposer.js',
+    'postprocessing/RenderPass.js',
+    'postprocessing/UnrealBloomPass.js',
+    'postprocessing/OutputPass.js',
     'utils/BufferGeometryUtils.js',
     'utils/SkeletonUtils.js',
   ];
   for (const rel of requiredVendor) {
     const full = path.join(root, 'media', 'vendor', 'three', rel);
     assert.ok(fs.existsSync(full), `Missing vendored Three.js file: ${rel}`);
-    const src = fs.readFileSync(full, 'utf8');
-    assert.ok(!/https?:\/\/(cdn|unpkg|jsdelivr)/i.test(src), `CDN URL found in vendor/${rel}`);
+    if (rel.endsWith('.js') && !rel.includes('draco_decoder')) {
+      const src = fs.readFileSync(full, 'utf8');
+      assert.ok(!/https?:\/\/(cdn|unpkg|jsdelivr)/i.test(src), `CDN URL found in vendor/${rel}`);
+    }
   }
 
-  const stageSrc = fs.readFileSync(path.join(root, 'webview', 'stage3d.js'), 'utf8');
-  assert.ok(stageSrc.includes('new THREE.Timer()'), 'stage3d.js must use THREE.Timer');
-  assert.ok(!stageSrc.includes('new THREE.Clock'), 'stage3d.js must not use deprecated THREE.Clock');
-  assert.ok(stageSrc.includes('THREE.PCFShadowMap'), 'stage3d.js must use PCFShadowMap');
-  assert.ok(!stageSrc.includes('PCFSoftShadowMap'), 'stage3d.js must not use deprecated PCFSoftShadowMap');
-  assert.ok(stageSrc.includes('setAnimationLoop'), 'stage3d.js must use setAnimationLoop');
-  assert.ok(stageSrc.includes('forceContextLoss'), 'stage3d.js must release WebGL context on dispose');
-  assert.ok(!/https?:\/\//i.test(stageSrc), 'stage3d.js must stay 100% offline');
+  const sceneSrc = fs.readFileSync(path.join(root, 'webview', 'scene3d.js'), 'utf8');
+  assert.ok(sceneSrc.includes('new THREE.Timer()'), 'scene3d.js must use THREE.Timer');
+  assert.ok(!sceneSrc.includes('new THREE.Clock'), 'scene3d.js must not use deprecated THREE.Clock');
+  assert.ok(sceneSrc.includes('THREE.PCFShadowMap'), 'scene3d.js must use PCFShadowMap');
+  assert.ok(!sceneSrc.includes('PCFSoftShadowMap'), 'scene3d.js must not use deprecated PCFSoftShadowMap');
+  assert.ok(sceneSrc.includes('setAnimationLoop'), 'scene3d.js must use setAnimationLoop');
+  assert.ok(sceneSrc.includes('forceContextLoss'), 'scene3d.js must release WebGL context on dispose');
+  assert.ok(sceneSrc.includes('RoundedBoxGeometry') && sceneSrc.includes('buildDeityHands'), 'scene3d.js must build articulated hands');
+  assert.ok(sceneSrc.includes('UnrealBloomPass') && sceneSrc.includes('DRACOLoader') && sceneSrc.includes('MeshoptDecoder'), 'scene3d.js must wire bloom, Draco, and Meshopt');
+  assert.ok(sceneSrc.includes('MATA_GRACE') && sceneSrc.includes('PLAYFUL_LEELA') && sceneSrc.includes('SERENE_BLESSING'), 'scene3d.js must enforce all 3 animProfiles');
+  assert.ok(sceneSrc.includes('MathUtils.damp'), 'scene3d.js must damp-interpolate transitions');
+  assert.ok(!/https?:\/\//i.test(sceneSrc), 'scene3d.js must stay 100% offline');
 
   const extSrc = fs.readFileSync(path.join(root, 'extension.js'), 'utf8');
   assert.ok(extSrc.includes('type="importmap"'), 'extension.js must emit a nonce import map');
-  assert.ok(extSrc.includes('connect-src'), 'extension.js CSP must include connect-src for GLTFLoader');
+  assert.ok(extSrc.includes('connect-src') && extSrc.includes("'wasm-unsafe-eval'"), 'extension.js CSP must support GLTFLoader & Draco WASM');
   assert.ok(extSrc.includes('resolveDeityGlb'), 'extension.js must resolve custom .glb models');
-  assert.ok(extSrc.includes('onDidChangeVisibility'), 'extension.js must pause/dispose WebGL on view hide');
+  assert.ok(extSrc.includes('onDidChangeVisibility'), 'extension.js must pause WebGL on view hide');
+  assert.ok(extSrc.includes('triggerWindowBlessingGlow') && extSrc.includes('onDidSaveTextDocument'), 'extension.js must trigger window glow & editor gaze');
+  assert.ok(extSrc.includes('<title>Dev Darshan</title>'), 'extension.js must use Dev Darshan name');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.match(pkg.displayName, /Dev Darshan/i);
+  assert.equal(pkg.contributes.views.explorer[0].name, 'Dev Darshan');
 
   const fallback3dIds = ['ganesh-bhagwan', 'shiv-bhagwan', 'shri-krishna', 'kartikeya-murugan', 'hanuman-ji', 'lakshmi-mata'];
   for (const id of fallback3dIds) {

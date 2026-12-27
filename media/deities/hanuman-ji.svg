@@ -16,25 +16,25 @@
         <stop offset="100%" stop-color="#FDBA74" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="skin-hanuman-ji" cx="36%" cy="30%" r="68%">
-        <stop offset="0%" stop-color="#f3b38b"/>
-        <stop offset="48%" stop-color="#E97B3A"/>
-        <stop offset="86%" stop-color="#d06b34"/>
-        <stop offset="100%" stop-color="#ae5b2e"/>
+        <stop offset="0%" stop-color="#f2a983"/>
+        <stop offset="48%" stop-color="#E86A2C"/>
+        <stop offset="86%" stop-color="#cf5d28"/>
+        <stop offset="100%" stop-color="#ad5025"/>
       </radialGradient>
       <radialGradient id="earL-hanuman-ji" cx="35%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#f3b38b"/>
-        <stop offset="65%" stop-color="#E97B3A"/>
-        <stop offset="100%" stop-color="#ae5b2e"/>
+        <stop offset="0%" stop-color="#f2a983"/>
+        <stop offset="65%" stop-color="#E86A2C"/>
+        <stop offset="100%" stop-color="#ad5025"/>
       </radialGradient>
       <radialGradient id="earR-hanuman-ji" cx="65%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#f3b38b"/>
-        <stop offset="65%" stop-color="#E97B3A"/>
-        <stop offset="100%" stop-color="#ae5b2e"/>
+        <stop offset="0%" stop-color="#f2a983"/>
+        <stop offset="65%" stop-color="#E86A2C"/>
+        <stop offset="100%" stop-color="#ad5025"/>
       </radialGradient>
       <linearGradient id="robe-hanuman-ji" x1="0.15" y1="0" x2="0.85" y2="1">
-        <stop offset="0%" stop-color="#e47b63"/>
-        <stop offset="42%" stop-color="#D94826"/>
-        <stop offset="100%" stop-color="#8b2e1e"/>
+        <stop offset="0%" stop-color="#cd5c5c"/>
+        <stop offset="42%" stop-color="#B91C1C"/>
+        <stop offset="100%" stop-color="#781419"/>
       </linearGradient>
       <linearGradient id="gold-hanuman-ji" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#FFFBEB"/>

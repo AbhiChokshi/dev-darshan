@@ -1,63 +1,36 @@
-# Deity Corner — Explorer Devotion
+# Dev Darshan — Sanatan Mandir
 
-A warm, respectful, offline-first devotional corner that lives directly inside your built-in **Explorer** sidebar (`views.explorer`) — zero Activity Bar clutter, zero runtime npm dependencies, zero external CDN/network calls. Works in **VS Code**, **Antigravity IDE**, **Cursor**, **Windsurf**, **Kiro**, and **VSCodium**.
+A serene, respectful, offline-first **Sanatan Mandir** inside your built-in **Explorer** sidebar (`views.explorer`) — zero Activity Bar clutter, zero runtime npm dependencies, zero external CDN calls. Works in **VS Code**, **Antigravity IDE**, **Cursor**, **Windsurf**, **Kiro**, and **VSCodium**.
 
-## Features
+## Highlights (v0.4.0)
 
-- **Hero-First Simple UI:** opens directly to the sculpted **3D shrine stage** (no horizontal category tabs or horizontal scrollbars), with offerings, companion badge, search across all 56 deities, festival preview picker, and pinned favorites below.
-- **Real-Time Three.js r188 3D Stage (100% Offline):**
-  - Bundled locally in `media/vendor/three/` (`three.module.js`, `three.core.js`, `GLTFLoader.js`, `RoomEnvironment.js`, `BufferGeometryUtils.js`, `SkeletonUtils.js`) and loaded via a strict nonce-based import map.
-  - **Custom `.glb` Support:** drop `<deity-id>.glb` inside `media/deities/` (or `deityCorner.customMediaFolder`). Lit with `PMREMGenerator` + `RoomEnvironment` and a warm flickering diya `PointLight`; drives named animation clips (`idle`, `glance_left_right`, `wink`, `accept_offering`) via `AnimationMixer`.
-  - **Procedural Sculpted 3D Fallback for All 56 Deities:** warm vinyl/clay `MeshPhysicalMaterial` busts (`LatheGeometry` / `SphereGeometry` / `TubeGeometry`), metallic gold crowns, tilaks, emblems, glossy eyes with dual catchlights, **full-coverage 3D eyelid shells** for natural blink & warm single-eye wink, plus **22 distinct 3D vahan companions** (Mushak, Nandi, Mayura, Simha, Hamsa, Uluka, Garuda, and more) seated beside the lotus pedestal.
-  - **3D Offering Sequence:** click any offering (or the deity portrait) to float a reusable 3D offering mesh (`modak`, `makhan-mishri`, `laddu`, `kheer`, `bilva`, `diya`, `lotus`, etc.) onto the brass lotus thali → pupils glance left, pause, glance right → right eyelid closes cleanly into an affectionate wink with rosy blush glow → lore-accurate acceptance (happy savoring for sweets/drinks, radiant golden blessing ring for flowers/jal/leaves/lamps) + vahan hop.
-  - **Clean GPU Lifecycle & Static 2D Fallback:** disposes geometries, materials, textures, PMREM targets, `Timer`, `AnimationMixer`, and WebGL context (`forceContextLoss()`) on view hide/dispose. Automatically falls back to the 2D portrait (`media/deities/<id>/portrait-3d.jpg`, layered `.webp`/`.png` sprites, or upgraded SVG) when WebGL is unavailable or `Motion` is turned off (`Calm` mode / `prefers-reduced-motion`).
-- **Offline 2026–2035 Festival Auto-Switch** (`Asia/Kolkata` IST by default, or `local` timezone) covering **15 festivals** including **10-day Ganeshotsav**, **Day 1–9 Sharad Navratri rotation**, **Rath Yatra 3-deity switcher**, **Dhanteras**, **Diwali**, **Dev Deepawali**, and **Vishwakarma Puja** — with one-click **Keep Mine** and **Festival Preview Picker**.
-- **Light Aarti Diya** toggle + optional muted-by-default synthesized brass **ghanti** bell (Web Audio API, zero MP3s).
-- **Optional Coding Milestone Mode** (`deityCorner.codingMilestones`): gentle stretch & prasad reminder on Git commit or after 60 minutes.
+- **Real-Time Sculpted Three.js r188 3D Stage (`webview/scene3d.js`):**
+  - Procedural **CanvasTexture PBR maps** (matte clay bump/roughness, silk zari weave & borders, hammered brass dimples, brushed gold crowns) shared across all 56 deity switches.
+  - **Articulated 2-Arm & 4-Arm (`chaturbhuja`) Hands & Mudras** (`RoundedBoxGeometry` palms, thumb + 4 curved `CapsuleGeometry` fingers, gold *keyura* armlets & *kankan* bangles) smoothly damp-interpolated via `THREE.MathUtils.damp` between `REST_HOLD`, `ACCEPT_PRASAD`, `ABHAYA_AASHIRVAD`, and `VARADA_AASHIRVAD`.
+  - **Strict Personality-Matched Animation Profiles** (enforced in code + automated verification):
+    - **`PLAYFUL_LEELA`** (ONLY Ganesh Bhagwan, Hanuman Ji, Shri Krishna, Balram Ji, Vaman Bhagwan): glances left & right, warm affectionate wink, lifts prasad happily.
+    - **`MATA_GRACE`** (MANDATORY for ALL Matas / Devis — zero winking, zero sneaky glances): calm steady compassionate gaze, motherly incline, *Abhaya* / *Varada* Mudra emitting a golden mandala ring.
+    - **`SERENE_BLESSING`** (Trimurti, Shri Ram, Lakshman Ji, Kartikeya, Navagraha, Vedic Devas, Narasimha, Parashurama, Venkateswara, Jagannath): dignified steady gaze, gentle nod, *Abhaya* Mudra.
+  - **Selective HDR Bloom (`UnrealBloomPass`, threshold `1.12`)**: only the diya flame core, halo ring, golden palm mandala, and sparkles bloom — faces remain crisp and natural.
+  - **Offline Draco + Meshopt `.glb` Pipeline:** drop `<deity-id>.glb` in `media/deities/` (or `deityCorner.customMediaFolder`) — `DRACOLoader` (local WASM in `media/vendor/three/libs/draco/gltf/`) and `MeshoptDecoder` load fast offline.
+  - **Editor Gaze & Whole-Window Aashirvad Glow:** switching files or saving makes the deity glance gently toward the editor pane; clean task/build exit `0` or offering acceptance pulses a soft 900 ms warm-gold editor decoration shimmer (`deityCorner.windowBlessingGlow`) plus status bar blessing (auto-disabled under reduced motion).
+  - **GPU Performance & Clean Fallback:** pixel ratio capped at `2`, frozen shadow updates refreshed only on switch, `pause()`/`resume()` when Explorer hides, and automatic 2D fallback (`portrait-3d.jpg`, layered sprites, or upgraded SVGs) when WebGL is unavailable or `Motion` is turned off.
+- **56 Iconographically Verified Deities** (`data/deities.js`), **22 3D vahan companions**, **offline 2026–2035 Panchang festival auto-switch** (`data/festivals.js`, including Day 1–9 Navratri rotation, Ganeshotsav, Rath Yatra, Diwali, Dev Deepawali, Vishwakarma Puja), **search + category filter dropdown**, **Aarti Diya**, optional muted-by-default brass **ghanti** bell, and **daily streak / offering counters**.
 
-## Project Structure
-
-```text
-deity-corner/
-├── package.json
-├── extension.js                 # WebviewViewProvider, nonce import map, .glb/3D/2D resolvers
-├── data/
-│   ├── deities.js               # All 56 deities, vahans, offerings, blessings
-│   └── festivals.js             # Offline 2026–2035 Panchang table + Navratri Day 1–9
-├── webview/
-│   ├── stage3d.js               # Three.js r188 WebGL stage, GLTFLoader, 56 busts, 22 vahans
-│   ├── panel.js                 # Hero-first UI controller, 2D fallback, ghanti synth
-│   ├── svgArt.js                # Offline SVG renderer (proper wink + in-scene vahan)
-│   └── styles.css               # Theme-harmonious CSS + 14 authentic festival frames
-├── media/
-│   ├── vendor/three/            # Offline Three.js r188 ESM bundle (zero CDN)
-│   ├── deities/                 # 56 SVGs + 6 studio-lit portrait-3d.jpg fallbacks
-│   ├── vahans/                  # 22 companion SVGs
-│   ├── offerings/               # 35 SVGs + 3D laddu.jpg icon
-│   └── festivals/               # 15 traditional festival decoration overlays
-├── scripts/
-│   └── generate-media.js        # Regenerates media/ SVGs anytime
-└── test/
-    └── deity-corner.test.mjs    # 6 automated verification tests
-```
-
-## Launch, Test & Package
+## Verification, Packaging & Launch (`F5`)
 
 ```bash
-npm run generate-media
-npm test
+node scripts/verify-deities.js
+node scripts/generate-media.js
+node --test test/*.test.mjs
 npx @vscode/vsce package --no-dependencies
-# outputs deity-corner-0.3.0.vsix
-
-# Press F5 inside k:\GIT\deity-corner to launch Extension Development Host, or install:
-code --install-extension deity-corner-0.3.0.vsix
+# outputs deity-corner-0.4.0.vsix
 ```
 
-*(On Windows PowerShell, use `npm.cmd` / `npx.cmd` or `node --test test\*.test.mjs`.)*
+- **Press `F5`** inside `k:\GIT\deity-corner` to launch the Extension Development Host and open **Explorer → Dev Darshan**.
+- **Install `.vsix`:** `code --install-extension deity-corner-0.4.0.vsix` (or Extensions → `...` → *Install from VSIX...*).
 
-## Panchang Note
-
-Dates in `data/festivals.js` reflect standard Drik Panchang India observances (IST). Depending on your city or regional calendar (Amanta vs. Purnimanta), a lunar festival may occasionally differ by one day.
+*(Note: internal `deityCorner.*` view/setting IDs are kept so existing saved favorites, offering counters, and daily streaks carry over seamlessly.)*
 
 ## License
 

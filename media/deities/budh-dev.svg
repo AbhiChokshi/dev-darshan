@@ -16,25 +16,25 @@
         <stop offset="100%" stop-color="#A7F3D0" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="skin-budh-dev" cx="36%" cy="30%" r="68%">
-        <stop offset="0%" stop-color="#c4e1c6"/>
-        <stop offset="48%" stop-color="#94CFA6"/>
-        <stop offset="86%" stop-color="#8ab08c"/>
-        <stop offset="100%" stop-color="#769275"/>
+        <stop offset="0%" stop-color="#aecfb2"/>
+        <stop offset="48%" stop-color="#6BAE82"/>
+        <stop offset="86%" stop-color="#68956f"/>
+        <stop offset="100%" stop-color="#5b7d5d"/>
       </radialGradient>
       <radialGradient id="earL-budh-dev" cx="35%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#c4e1c6"/>
-        <stop offset="65%" stop-color="#94CFA6"/>
-        <stop offset="100%" stop-color="#769275"/>
+        <stop offset="0%" stop-color="#aecfb2"/>
+        <stop offset="65%" stop-color="#6BAE82"/>
+        <stop offset="100%" stop-color="#5b7d5d"/>
       </radialGradient>
       <radialGradient id="earR-budh-dev" cx="65%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#c4e1c6"/>
-        <stop offset="65%" stop-color="#94CFA6"/>
-        <stop offset="100%" stop-color="#769275"/>
+        <stop offset="0%" stop-color="#aecfb2"/>
+        <stop offset="65%" stop-color="#6BAE82"/>
+        <stop offset="100%" stop-color="#5b7d5d"/>
       </radialGradient>
       <linearGradient id="robe-budh-dev" x1="0.15" y1="0" x2="0.85" y2="1">
-        <stop offset="0%" stop-color="#4bb393"/>
-        <stop offset="42%" stop-color="#059669"/>
-        <stop offset="100%" stop-color="#105b45"/>
+        <stop offset="0%" stop-color="#57a473"/>
+        <stop offset="42%" stop-color="#15803D"/>
+        <stop offset="100%" stop-color="#194e2c"/>
       </linearGradient>
       <linearGradient id="gold-budh-dev" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#FFFBEB"/>

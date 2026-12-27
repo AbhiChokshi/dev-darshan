@@ -16,20 +16,20 @@
         <stop offset="100%" stop-color="#FED7AA" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="skin-shri-ram" cx="36%" cy="30%" r="68%">
-        <stop offset="0%" stop-color="#c0d4e1"/>
-        <stop offset="48%" stop-color="#8DB8D8"/>
-        <stop offset="86%" stop-color="#849db5"/>
-        <stop offset="100%" stop-color="#718396"/>
+        <stop offset="0%" stop-color="#afc4d6"/>
+        <stop offset="48%" stop-color="#6E9AC4"/>
+        <stop offset="86%" stop-color="#6b85a5"/>
+        <stop offset="100%" stop-color="#5d7089"/>
       </radialGradient>
       <radialGradient id="earL-shri-ram" cx="35%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#c0d4e1"/>
-        <stop offset="65%" stop-color="#8DB8D8"/>
-        <stop offset="100%" stop-color="#718396"/>
+        <stop offset="0%" stop-color="#afc4d6"/>
+        <stop offset="65%" stop-color="#6E9AC4"/>
+        <stop offset="100%" stop-color="#5d7089"/>
       </radialGradient>
       <radialGradient id="earR-shri-ram" cx="65%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#c0d4e1"/>
-        <stop offset="65%" stop-color="#8DB8D8"/>
-        <stop offset="100%" stop-color="#718396"/>
+        <stop offset="0%" stop-color="#afc4d6"/>
+        <stop offset="65%" stop-color="#6E9AC4"/>
+        <stop offset="100%" stop-color="#5d7089"/>
       </radialGradient>
       <linearGradient id="robe-shri-ram" x1="0.15" y1="0" x2="0.85" y2="1">
         <stop offset="0%" stop-color="#edab69"/>

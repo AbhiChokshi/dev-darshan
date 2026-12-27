@@ -16,31 +16,31 @@
         <stop offset="100%" stop-color="#93C5FD" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="skin-kali-mata" cx="36%" cy="30%" r="68%">
-        <stop offset="0%" stop-color="#a5abc0"/>
-        <stop offset="48%" stop-color="#5B6C9C"/>
-        <stop offset="86%" stop-color="#5b5f84"/>
-        <stop offset="100%" stop-color="#50516e"/>
+        <stop offset="0%" stop-color="#8b8ba4"/>
+        <stop offset="48%" stop-color="#2C3268"/>
+        <stop offset="86%" stop-color="#352f5a"/>
+        <stop offset="100%" stop-color="#312b4c"/>
       </radialGradient>
       <radialGradient id="earL-kali-mata" cx="35%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#a5abc0"/>
-        <stop offset="65%" stop-color="#5B6C9C"/>
-        <stop offset="100%" stop-color="#50516e"/>
+        <stop offset="0%" stop-color="#8b8ba4"/>
+        <stop offset="65%" stop-color="#2C3268"/>
+        <stop offset="100%" stop-color="#312b4c"/>
       </radialGradient>
       <radialGradient id="earR-kali-mata" cx="65%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#a5abc0"/>
-        <stop offset="65%" stop-color="#5B6C9C"/>
-        <stop offset="100%" stop-color="#50516e"/>
+        <stop offset="0%" stop-color="#8b8ba4"/>
+        <stop offset="65%" stop-color="#2C3268"/>
+        <stop offset="100%" stop-color="#312b4c"/>
       </radialGradient>
       <linearGradient id="robe-kali-mata" x1="0.15" y1="0" x2="0.85" y2="1">
-        <stop offset="0%" stop-color="#b65b5b"/>
-        <stop offset="42%" stop-color="#991B1B"/>
-        <stop offset="100%" stop-color="#661418"/>
+        <stop offset="0%" stop-color="#cd5c5c"/>
+        <stop offset="42%" stop-color="#B91C1C"/>
+        <stop offset="100%" stop-color="#781419"/>
       </linearGradient>
       <linearGradient id="gold-kali-mata" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#FFFBEB"/>
-        <stop offset="28%" stop-color="#f7b310"/>
-        <stop offset="62%" stop-color="#F59E0B"/>
-        <stop offset="100%" stop-color="#b0640d"/>
+        <stop offset="28%" stop-color="#facc15"/>
+        <stop offset="62%" stop-color="#FACC15"/>
+        <stop offset="100%" stop-color="#b37912"/>
       </linearGradient>
       <radialGradient id="iris-kali-mata" cx="38%" cy="32%" r="66%">
         <stop offset="0%" stop-color="#4B3B5C"/>

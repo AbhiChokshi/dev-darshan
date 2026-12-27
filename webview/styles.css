@@ -253,7 +253,8 @@ html, body {
   background: var(--dc-surface); padding: 7px;
   display: flex; flex-direction: column; gap: 6px;
 }
-.dc-search-row { display: grid; grid-template-columns: 1fr 100px; gap: 5px; }
+.dc-search-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.dc-search-row .dc-input { grid-column: 1 / -1; }
 .dc-input, .dc-select {
   width: 100%; background: var(--vscode-input-background);
   color: var(--vscode-input-foreground);

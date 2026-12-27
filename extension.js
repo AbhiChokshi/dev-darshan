@@ -93,6 +93,8 @@ class DeityCornerController {
     this.lastCommitShas = new Map();
     this.codingSinceMs = Date.now();
     this.milestoneBanner = '';
+    this.glowTimers = [];
+    this.glowDeco = null;
 
     const gs = context.globalState;
     this.selectedDeityId = gs.get('deityCorner.selectedDeityId', 'ganesh-bhagwan');
@@ -115,6 +117,7 @@ class DeityCornerController {
       soundEnabled: cfg.get('soundEnabled', false),
       reducedMotion: cfg.get('reducedMotion', false),
       codingMilestones: cfg.get('codingMilestones', false),
+      windowBlessingGlow: cfg.get('windowBlessingGlow', true),
       customMediaFolder: String(cfg.get('customMediaFolder', '') || '').trim(),
     };
   }
@@ -169,10 +172,10 @@ class DeityCornerController {
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${wv.cspSource} data: blob:; connect-src ${wv.cspSource} data: blob:; style-src ${wv.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${wv.cspSource} data: blob:; connect-src ${wv.cspSource} data: blob:; style-src ${wv.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}' 'wasm-unsafe-eval';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="${escapeHtml(styleUri.toString())}" />
-  <title>Deity Corner</title>
+  <title>Dev Darshan</title>
   <script type="importmap" nonce="${nonce}">${importMap}</script>
 </head>
 <body>
@@ -245,6 +248,7 @@ class DeityCornerController {
     <div class="dc-controls-card">
       <div class="dc-search-row">
         <input id="dcSearch" class="dc-input" type="search" placeholder="Search 56 deities, vahan, offering..." aria-label="Search 56 deities" />
+        <select id="dcCategory" class="dc-select" title="Filter category" aria-label="Filter category"></select>
         <select id="dcFestSelect" class="dc-select" title="Preview festival theme" aria-label="Preview festival"></select>
       </div>
       <div id="dcListWrap" class="dc-list-wrap">
@@ -339,6 +343,7 @@ class DeityCornerController {
     return {
       deities,
       glbs,
+      dracoBaseUri: wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'media', 'vendor', 'three', 'libs', 'draco', 'gltf'))) + '/',
       assets3d,
       vahans: loadDir('vahans'),
       offerings: loadDir('offerings'),
@@ -371,6 +376,7 @@ class DeityCornerController {
       keepChosen: this.keepChosen,
       soundEnabled: cfg.soundEnabled,
       reducedMotion: cfg.reducedMotion,
+      windowBlessingGlow: cfg.windowBlessingGlow,
       festivalMode: cfg.festivalMode,
       festivalPreview: cfg.festivalPreview,
       activeFestival,
@@ -404,6 +410,54 @@ class DeityCornerController {
     this.context.globalState.update('deityCorner.offeringsByDeity', this.offeringsByDeity);
   }
 
+  disposeGlow() {
+    while (this.glowTimers.length) clearTimeout(this.glowTimers.pop());
+    if (this.glowDeco) {
+      this.glowDeco.dispose();
+      this.glowDeco = null;
+    }
+  }
+
+  // Whole-VS-Code-Window golden aashirvad shimmer using native VS Code editor decorations (no focus steal, no shake).
+  triggerWindowBlessingGlow(deityId) {
+    const cfg = this.getConfig();
+    const deity = getDeityById(deityId || this.selectedDeityId);
+    const blessing = deity.blessingText || deity.blessing;
+    vscode.window.setStatusBarMessage(`🙏 ${deity.name} — ${blessing}`, 4000);
+    if (!cfg.windowBlessingGlow || cfg.reducedMotion) return;
+
+    this.disposeGlow();
+    const frames = [
+      { bg: 'rgba(255, 210, 90, 0.14)', border: 'rgba(255, 210, 90, 0.32)', delay: 0 },
+      { bg: 'rgba(255, 210, 90, 0.08)', border: 'rgba(255, 210, 90, 0.18)', delay: 280 },
+      { bg: 'rgba(255, 210, 90, 0.03)', border: 'rgba(255, 210, 90, 0.07)', delay: 580 },
+    ];
+    frames.forEach((f) => {
+      const t = setTimeout(() => {
+        if (this.glowDeco) { this.glowDeco.dispose(); this.glowDeco = null; }
+        const deco = vscode.window.createTextEditorDecorationType({
+          isWholeLine: true,
+          backgroundColor: f.bg,
+          border: `0 solid ${f.border}`,
+          borderWidth: '0 2px',
+        });
+        this.glowDeco = deco;
+        for (const editor of vscode.window.visibleTextEditors || []) {
+          const ranges = editor.visibleRanges && editor.visibleRanges.length ? editor.visibleRanges : [];
+          if (ranges.length) editor.setDecorations(deco, ranges);
+        }
+      }, f.delay);
+      this.glowTimers.push(t);
+    });
+    this.glowTimers.push(setTimeout(() => this.disposeGlow(), 920));
+  }
+
+  postEditorEvent(kind) {
+    if (this.view && this.view.visible) {
+      this.view.webview.postMessage({ type: 'editorEvent', kind });
+    }
+  }
+
   async handleMessage(msg) {
     if (!msg || !msg.type) return;
     const cfg = vscode.workspace.getConfiguration('deityCorner');
@@ -432,6 +486,9 @@ class DeityCornerController {
       this.recordOffering(id);
       this.milestoneBanner = '';
       this.pushState();
+      this.triggerWindowBlessingGlow(id);
+    } else if (msg.type === 'aashirvadGlow') {
+      this.triggerWindowBlessingGlow(msg.id);
     } else if (msg.type === 'toggleDiya') {
       this.diyaLit = !this.diyaLit;
       this.context.globalState.update('deityCorner.diyaLit', this.diyaLit);
@@ -510,6 +567,18 @@ function activate(context) {
       if (ctrl.view) ctrl.view.webview.postMessage({ type: 'triggerPrimaryOffering' });
     }),
     vscode.commands.registerCommand('deityCorner.previewFestival', () => ctrl.pickFestivalPreview()),
+    vscode.commands.registerCommand('deityCorner.giveAashirvad', () => ctrl.triggerWindowBlessingGlow(ctrl.selectedDeityId)),
+    vscode.window.onDidChangeActiveTextEditor(() => ctrl.postEditorEvent('editorChanged')),
+    vscode.workspace.onDidSaveTextDocument(() => ctrl.postEditorEvent('fileSaved')),
+    vscode.debug.onDidTerminateDebugSession(() => ctrl.postEditorEvent('editorChanged')),
+    vscode.tasks.onDidEndTaskProcess((e) => {
+      if (e && e.exitCode === 0) {
+        ctrl.postEditorEvent('buildSucceeded');
+        ctrl.triggerWindowBlessingGlow(ctrl.selectedDeityId);
+      } else {
+        ctrl.postEditorEvent('buildFailed');
+      }
+    }),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration('deityCorner.customMediaFolder')) ctrl.renderHtml();
       else if (e.affectsConfiguration('deityCorner')) ctrl.pushState();
@@ -519,7 +588,7 @@ function activate(context) {
   const milestoneTimer = setInterval(() => {
     if (vscode.window.state.focused) ctrl.checkMilestones();
   }, 15000);
-  context.subscriptions.push({ dispose: () => clearInterval(milestoneTimer) });
+  context.subscriptions.push({ dispose: () => { clearInterval(milestoneTimer); ctrl.disposeGlow(); } });
 }
 
 module.exports = { activate, deactivate: () => {}, findCustomDeityPhoto, resolveDeity3DAssets, resolveDeityGlb };

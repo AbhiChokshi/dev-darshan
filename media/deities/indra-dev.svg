@@ -16,25 +16,25 @@
         <stop offset="100%" stop-color="#C7D2FE" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="skin-indra-dev" cx="36%" cy="30%" r="68%">
-        <stop offset="0%" stop-color="#f8d9be"/>
-        <stop offset="48%" stop-color="#F2C098"/>
-        <stop offset="86%" stop-color="#d7a481"/>
-        <stop offset="100%" stop-color="#b4896c"/>
+        <stop offset="0%" stop-color="#f1cf9b"/>
+        <stop offset="48%" stop-color="#E6AF58"/>
+        <stop offset="86%" stop-color="#cd964c"/>
+        <stop offset="100%" stop-color="#ac7d42"/>
       </radialGradient>
       <radialGradient id="earL-indra-dev" cx="35%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#f8d9be"/>
-        <stop offset="65%" stop-color="#F2C098"/>
-        <stop offset="100%" stop-color="#b4896c"/>
+        <stop offset="0%" stop-color="#f1cf9b"/>
+        <stop offset="65%" stop-color="#E6AF58"/>
+        <stop offset="100%" stop-color="#ac7d42"/>
       </radialGradient>
       <radialGradient id="earR-indra-dev" cx="65%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#f8d9be"/>
-        <stop offset="65%" stop-color="#F2C098"/>
-        <stop offset="100%" stop-color="#b4896c"/>
+        <stop offset="0%" stop-color="#f1cf9b"/>
+        <stop offset="65%" stop-color="#E6AF58"/>
+        <stop offset="100%" stop-color="#ac7d42"/>
       </radialGradient>
       <linearGradient id="robe-indra-dev" x1="0.15" y1="0" x2="0.85" y2="1">
-        <stop offset="0%" stop-color="#807aec"/>
-        <stop offset="42%" stop-color="#4F46E5"/>
-        <stop offset="100%" stop-color="#3b2d8d"/>
+        <stop offset="0%" stop-color="#cd5c5c"/>
+        <stop offset="42%" stop-color="#B91C1C"/>
+        <stop offset="100%" stop-color="#781419"/>
       </linearGradient>
       <linearGradient id="gold-indra-dev" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#FFFBEB"/>

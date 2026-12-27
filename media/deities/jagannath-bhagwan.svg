@@ -16,20 +16,20 @@
         <stop offset="100%" stop-color="#FDE047" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="skin-jagannath-bhagwan" cx="36%" cy="30%" r="68%">
-        <stop offset="0%" stop-color="#837e7e"/>
-        <stop offset="48%" stop-color="#1E1B24"/>
-        <stop offset="86%" stop-color="#291d22"/>
-        <stop offset="100%" stop-color="#281c1f"/>
+        <stop offset="0%" stop-color="#807c7c"/>
+        <stop offset="48%" stop-color="#18181F"/>
+        <stop offset="86%" stop-color="#241a1e"/>
+        <stop offset="100%" stop-color="#241a1c"/>
       </radialGradient>
       <radialGradient id="earL-jagannath-bhagwan" cx="35%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#837e7e"/>
-        <stop offset="65%" stop-color="#1E1B24"/>
-        <stop offset="100%" stop-color="#281c1f"/>
+        <stop offset="0%" stop-color="#807c7c"/>
+        <stop offset="65%" stop-color="#18181F"/>
+        <stop offset="100%" stop-color="#241a1c"/>
       </radialGradient>
       <radialGradient id="earR-jagannath-bhagwan" cx="65%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#837e7e"/>
-        <stop offset="65%" stop-color="#1E1B24"/>
-        <stop offset="100%" stop-color="#281c1f"/>
+        <stop offset="0%" stop-color="#807c7c"/>
+        <stop offset="65%" stop-color="#18181F"/>
+        <stop offset="100%" stop-color="#241a1c"/>
       </radialGradient>
       <linearGradient id="robe-jagannath-bhagwan" x1="0.15" y1="0" x2="0.85" y2="1">
         <stop offset="0%" stop-color="#e66363"/>

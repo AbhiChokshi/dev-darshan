@@ -16,31 +16,31 @@
         <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="skin-gayatri-mata" cx="36%" cy="30%" r="68%">
-        <stop offset="0%" stop-color="#fadec4"/>
-        <stop offset="48%" stop-color="#F6CAA2"/>
-        <stop offset="86%" stop-color="#daac89"/>
-        <stop offset="100%" stop-color="#b68f72"/>
+        <stop offset="0%" stop-color="#f7d3ba"/>
+        <stop offset="48%" stop-color="#F0B690"/>
+        <stop offset="86%" stop-color="#d59c7a"/>
+        <stop offset="100%" stop-color="#b28267"/>
       </radialGradient>
       <radialGradient id="earL-gayatri-mata" cx="35%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#fadec4"/>
-        <stop offset="65%" stop-color="#F6CAA2"/>
-        <stop offset="100%" stop-color="#b68f72"/>
+        <stop offset="0%" stop-color="#f7d3ba"/>
+        <stop offset="65%" stop-color="#F0B690"/>
+        <stop offset="100%" stop-color="#b28267"/>
       </radialGradient>
       <radialGradient id="earR-gayatri-mata" cx="65%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#fadec4"/>
-        <stop offset="65%" stop-color="#F6CAA2"/>
-        <stop offset="100%" stop-color="#b68f72"/>
+        <stop offset="0%" stop-color="#f7d3ba"/>
+        <stop offset="65%" stop-color="#F0B690"/>
+        <stop offset="100%" stop-color="#b28267"/>
       </radialGradient>
       <linearGradient id="robe-gayatri-mata" x1="0.15" y1="0" x2="0.85" y2="1">
-        <stop offset="0%" stop-color="#e95c7b"/>
-        <stop offset="42%" stop-color="#E11D48"/>
-        <stop offset="100%" stop-color="#901532"/>
+        <stop offset="0%" stop-color="#d36e6e"/>
+        <stop offset="42%" stop-color="#C23535"/>
+        <stop offset="100%" stop-color="#7e2327"/>
       </linearGradient>
       <linearGradient id="gold-gayatri-mata" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#FFFBEB"/>
-        <stop offset="28%" stop-color="#fcd731"/>
-        <stop offset="62%" stop-color="#FDE047"/>
-        <stop offset="100%" stop-color="#b48228"/>
+        <stop offset="28%" stop-color="#facc15"/>
+        <stop offset="62%" stop-color="#FACC15"/>
+        <stop offset="100%" stop-color="#b37912"/>
       </linearGradient>
       <radialGradient id="iris-gayatri-mata" cx="38%" cy="32%" r="66%">
         <stop offset="0%" stop-color="#4B3B5C"/>

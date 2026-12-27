@@ -16,31 +16,31 @@
         <stop offset="100%" stop-color="#BBF7D0" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="skin-tulsi-mata" cx="36%" cy="30%" r="68%">
-        <stop offset="0%" stop-color="#aac972"/>
-        <stop offset="48%" stop-color="#65A30D"/>
-        <stop offset="86%" stop-color="#638c0f"/>
-        <stop offset="100%" stop-color="#577510"/>
+        <stop offset="0%" stop-color="#cfe5c8"/>
+        <stop offset="48%" stop-color="#A7D7A9"/>
+        <stop offset="86%" stop-color="#9ab78f"/>
+        <stop offset="100%" stop-color="#829877"/>
       </radialGradient>
       <radialGradient id="earL-tulsi-mata" cx="35%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#aac972"/>
-        <stop offset="65%" stop-color="#65A30D"/>
-        <stop offset="100%" stop-color="#577510"/>
+        <stop offset="0%" stop-color="#cfe5c8"/>
+        <stop offset="65%" stop-color="#A7D7A9"/>
+        <stop offset="100%" stop-color="#829877"/>
       </radialGradient>
       <radialGradient id="earR-tulsi-mata" cx="65%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#aac972"/>
-        <stop offset="65%" stop-color="#65A30D"/>
-        <stop offset="100%" stop-color="#577510"/>
+        <stop offset="0%" stop-color="#cfe5c8"/>
+        <stop offset="65%" stop-color="#A7D7A9"/>
+        <stop offset="100%" stop-color="#829877"/>
       </radialGradient>
       <linearGradient id="robe-tulsi-mata" x1="0.15" y1="0" x2="0.85" y2="1">
-        <stop offset="0%" stop-color="#57bd7d"/>
-        <stop offset="42%" stop-color="#16A34A"/>
-        <stop offset="100%" stop-color="#1a6333"/>
+        <stop offset="0%" stop-color="#57a473"/>
+        <stop offset="42%" stop-color="#15803D"/>
+        <stop offset="100%" stop-color="#194e2c"/>
       </linearGradient>
       <linearGradient id="gold-tulsi-mata" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#FFFBEB"/>
-        <stop offset="28%" stop-color="#fcd731"/>
-        <stop offset="62%" stop-color="#FDE047"/>
-        <stop offset="100%" stop-color="#b48228"/>
+        <stop offset="28%" stop-color="#ea711e"/>
+        <stop offset="62%" stop-color="#DC2626"/>
+        <stop offset="100%" stop-color="#a52e19"/>
       </linearGradient>
       <radialGradient id="iris-tulsi-mata" cx="38%" cy="32%" r="66%">
         <stop offset="0%" stop-color="#4B3B5C"/>

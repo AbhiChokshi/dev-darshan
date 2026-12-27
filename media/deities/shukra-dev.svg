@@ -16,31 +16,31 @@
         <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="skin-shukra-dev" cx="36%" cy="30%" r="68%">
-        <stop offset="0%" stop-color="#fdede0"/>
-        <stop offset="48%" stop-color="#FBE5D6"/>
-        <stop offset="86%" stop-color="#dec2b4"/>
-        <stop offset="100%" stop-color="#baa195"/>
+        <stop offset="0%" stop-color="#f8f3ec"/>
+        <stop offset="48%" stop-color="#F2F0EC"/>
+        <stop offset="86%" stop-color="#d7cbc6"/>
+        <stop offset="100%" stop-color="#b4a8a3"/>
       </radialGradient>
       <radialGradient id="earL-shukra-dev" cx="35%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#fdede0"/>
-        <stop offset="65%" stop-color="#FBE5D6"/>
-        <stop offset="100%" stop-color="#baa195"/>
+        <stop offset="0%" stop-color="#f8f3ec"/>
+        <stop offset="65%" stop-color="#F2F0EC"/>
+        <stop offset="100%" stop-color="#b4a8a3"/>
       </radialGradient>
       <radialGradient id="earR-shukra-dev" cx="65%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#fdede0"/>
-        <stop offset="65%" stop-color="#FBE5D6"/>
-        <stop offset="100%" stop-color="#baa195"/>
+        <stop offset="0%" stop-color="#f8f3ec"/>
+        <stop offset="65%" stop-color="#F2F0EC"/>
+        <stop offset="100%" stop-color="#b4a8a3"/>
       </radialGradient>
       <linearGradient id="robe-shukra-dev" x1="0.15" y1="0" x2="0.85" y2="1">
-        <stop offset="0%" stop-color="#f5f8fb"/>
-        <stop offset="42%" stop-color="#F1F5F9"/>
-        <stop offset="100%" stop-color="#999299"/>
+        <stop offset="0%" stop-color="#eaeef4"/>
+        <stop offset="42%" stop-color="#E2E8F0"/>
+        <stop offset="100%" stop-color="#908b94"/>
       </linearGradient>
       <linearGradient id="gold-shukra-dev" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#FFFBEB"/>
-        <stop offset="28%" stop-color="#f7b310"/>
-        <stop offset="62%" stop-color="#F59E0B"/>
-        <stop offset="100%" stop-color="#b0640d"/>
+        <stop offset="28%" stop-color="#daca80"/>
+        <stop offset="62%" stop-color="#C0C8D8"/>
+        <stop offset="100%" stop-color="#987769"/>
       </linearGradient>
       <radialGradient id="iris-shukra-dev" cx="38%" cy="32%" r="66%">
         <stop offset="0%" stop-color="#4B3B5C"/>

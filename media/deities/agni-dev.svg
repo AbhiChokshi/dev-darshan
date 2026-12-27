@@ -16,25 +16,25 @@
         <stop offset="100%" stop-color="#FDE047" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="skin-agni-dev" cx="36%" cy="30%" r="68%">
-        <stop offset="0%" stop-color="#fac69d"/>
-        <stop offset="48%" stop-color="#F59E5B"/>
-        <stop offset="86%" stop-color="#d9884f"/>
-        <stop offset="100%" stop-color="#b67244"/>
+        <stop offset="0%" stop-color="#f2bc89"/>
+        <stop offset="48%" stop-color="#E88B38"/>
+        <stop offset="86%" stop-color="#cf7832"/>
+        <stop offset="100%" stop-color="#ad662c"/>
       </radialGradient>
       <radialGradient id="earL-agni-dev" cx="35%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#fac69d"/>
-        <stop offset="65%" stop-color="#F59E5B"/>
-        <stop offset="100%" stop-color="#b67244"/>
+        <stop offset="0%" stop-color="#f2bc89"/>
+        <stop offset="65%" stop-color="#E88B38"/>
+        <stop offset="100%" stop-color="#ad662c"/>
       </radialGradient>
       <radialGradient id="earR-agni-dev" cx="65%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#fac69d"/>
-        <stop offset="65%" stop-color="#F59E5B"/>
-        <stop offset="100%" stop-color="#b67244"/>
+        <stop offset="0%" stop-color="#f2bc89"/>
+        <stop offset="65%" stop-color="#E88B38"/>
+        <stop offset="100%" stop-color="#ad662c"/>
       </radialGradient>
       <linearGradient id="robe-agni-dev" x1="0.15" y1="0" x2="0.85" y2="1">
-        <stop offset="0%" stop-color="#e66363"/>
-        <stop offset="42%" stop-color="#DC2626"/>
-        <stop offset="100%" stop-color="#8d1a1e"/>
+        <stop offset="0%" stop-color="#d37650"/>
+        <stop offset="42%" stop-color="#C2410C"/>
+        <stop offset="100%" stop-color="#7e2a0f"/>
       </linearGradient>
       <linearGradient id="gold-agni-dev" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#FFFBEB"/>

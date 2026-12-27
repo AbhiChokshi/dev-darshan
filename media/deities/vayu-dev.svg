@@ -16,31 +16,31 @@
         <stop offset="100%" stop-color="#99F6E4" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="skin-vayu-dev" cx="36%" cy="30%" r="68%">
-        <stop offset="0%" stop-color="#e7edf1"/>
-        <stop offset="48%" stop-color="#D4E4F4"/>
-        <stop offset="86%" stop-color="#bec1cc"/>
-        <stop offset="100%" stop-color="#a0a0a9"/>
+        <stop offset="0%" stop-color="#dfe3e5"/>
+        <stop offset="48%" stop-color="#C5D3DF"/>
+        <stop offset="86%" stop-color="#b2b4bb"/>
+        <stop offset="100%" stop-color="#96959b"/>
       </radialGradient>
       <radialGradient id="earL-vayu-dev" cx="35%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#e7edf1"/>
-        <stop offset="65%" stop-color="#D4E4F4"/>
-        <stop offset="100%" stop-color="#a0a0a9"/>
+        <stop offset="0%" stop-color="#dfe3e5"/>
+        <stop offset="65%" stop-color="#C5D3DF"/>
+        <stop offset="100%" stop-color="#96959b"/>
       </radialGradient>
       <radialGradient id="earR-vayu-dev" cx="65%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#e7edf1"/>
-        <stop offset="65%" stop-color="#D4E4F4"/>
-        <stop offset="100%" stop-color="#a0a0a9"/>
+        <stop offset="0%" stop-color="#dfe3e5"/>
+        <stop offset="65%" stop-color="#C5D3DF"/>
+        <stop offset="100%" stop-color="#96959b"/>
       </radialGradient>
       <linearGradient id="robe-vayu-dev" x1="0.15" y1="0" x2="0.85" y2="1">
-        <stop offset="0%" stop-color="#51b2a9"/>
-        <stop offset="42%" stop-color="#0D9488"/>
-        <stop offset="100%" stop-color="#155a57"/>
+        <stop offset="0%" stop-color="#fafbfd"/>
+        <stop offset="42%" stop-color="#F8FAFC"/>
+        <stop offset="100%" stop-color="#9d959b"/>
       </linearGradient>
       <linearGradient id="gold-vayu-dev" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#FFFBEB"/>
-        <stop offset="28%" stop-color="#eddb8d"/>
-        <stop offset="62%" stop-color="#E2E8F0"/>
-        <stop offset="100%" stop-color="#a88674"/>
+        <stop offset="28%" stop-color="#f99b16"/>
+        <stop offset="62%" stop-color="#F97316"/>
+        <stop offset="100%" stop-color="#b25112"/>
       </linearGradient>
       <radialGradient id="iris-vayu-dev" cx="38%" cy="32%" r="66%">
         <stop offset="0%" stop-color="#4B3B5C"/>
