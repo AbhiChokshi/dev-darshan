@@ -512,13 +512,14 @@ class DevDarshanController {
       '  $ry = ($p.Y - $b.Y) / [Math]::Max(1, $b.Height)',
       '  $nx = [Math]::Round([Math]::Max(-1, [Math]::Min(1, $rx * 2.1 - 0.35)), 3)',
       '  $ny = [Math]::Round([Math]::Max(-1, [Math]::Min(1, $ry * 2.0 - 1.0)), 3)',
-      '  $line = "$nx,$ny"',
+      '  $line = [string]$nx + \',\' + [string]$ny',
       '  if ($line -ne $last) { [Console]::WriteLine($line); $last = $line }',
       '  Start-Sleep -Milliseconds 120',
       '}',
-    ].join('; ');
+    ].join('\n');
+    const encoded = Buffer.from(psScript, 'utf16le').toString('base64');
     try {
-      const proc = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', psScript], {
+      const proc = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-EncodedCommand', encoded], {
         windowsHide: true,
         stdio: ['ignore', 'pipe', 'ignore'],
       });
