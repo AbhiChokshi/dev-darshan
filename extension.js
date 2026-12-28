@@ -168,8 +168,10 @@ class DevDarshanController {
       this.syncGlobalMouseTracker();
     });
     view.onDidDispose(() => {
-      this.stopGlobalMouseTracker();
-      this.view = null;
+      if (this.view === view) {
+        this.stopGlobalMouseTracker();
+        this.view = null;
+      }
     });
     this.syncGlobalMouseTracker();
   }
@@ -698,9 +700,33 @@ class DevDarshanController {
 
 function activate(context) {
   const ctrl = new DevDarshanController(context);
+  const posMap = {
+    explorer: 'devDarshan.explorerView.focus',
+    scm: 'devDarshan.scmView.focus',
+    panel: 'devDarshan.panelView.focus',
+    activitybar: 'devDarshan.sidebarView.focus',
+  };
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider('devDarshan.explorerView', ctrl),
-    vscode.commands.registerCommand('devDarshan.focus', () => vscode.commands.executeCommand('devDarshan.explorerView.focus')),
+    vscode.window.registerWebviewViewProvider('devDarshan.scmView', ctrl),
+    vscode.window.registerWebviewViewProvider('devDarshan.panelView', ctrl),
+    vscode.window.registerWebviewViewProvider('devDarshan.sidebarView', ctrl),
+    vscode.commands.registerCommand('devDarshan.focus', () => {
+      const pos = vscode.workspace.getConfiguration('devDarshan').get('position', 'explorer');
+      return vscode.commands.executeCommand(posMap[pos] || 'devDarshan.explorerView.focus');
+    }),
+    vscode.commands.registerCommand('devDarshan.movePosition', async () => {
+      const current = vscode.workspace.getConfiguration('devDarshan').get('position', 'explorer');
+      const picked = await vscode.window.showQuickPick([
+        { label: 'Explorer Sidebar', description: 'Alongside files & VS Code Pets (default)', id: 'explorer' },
+        { label: 'Source Control', description: 'Inside the Git/SCM sidebar', id: 'scm' },
+        { label: 'Bottom Panel (Terminal Area)', description: 'Next to Terminal, Output & Problems', id: 'panel' },
+        { label: 'Dedicated Activity Bar Tab', description: 'Own icon on the far-left sidebar', id: 'activitybar' },
+      ], { placeHolder: `Move Dev Darshan (currently: ${current})` });
+      if (!picked) return;
+      await vscode.workspace.getConfiguration('devDarshan').update('position', picked.id, vscode.ConfigurationTarget.Global);
+      setTimeout(() => vscode.commands.executeCommand(posMap[picked.id]), 150);
+    }),
     vscode.commands.registerCommand('devDarshan.lightDiya', async () => {
       ctrl.diyaLit = !ctrl.diyaLit;
       context.globalState.update('devDarshan.diyaLit', ctrl.diyaLit);

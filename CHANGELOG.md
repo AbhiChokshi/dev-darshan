@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.0
+- Added `devDarshan.position` setting + **`Move Position…`** QuickPick command so users can place Dev Darshan in **Explorer** *(default)*, **Source Control**, **Bottom Panel (Terminal area)**, or **Dedicated Activity Bar Tab**.
+
 ## 0.9.0
 - Redesigned Explorer view to minimal, serene **VS Code Pets–style** layout: full-bleed 3D sanctum with zero button rows, dropdowns, search bars, or card clutter inside the panel.
 - Moved all actions to native VS Code `view/title` Codicon header icons (`Diya`, `Offer Prasad`, `Aashirvad`, `Switch Deity` fuzzy QuickPick, `Favorite` + overflow menu).
