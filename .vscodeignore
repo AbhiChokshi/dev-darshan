@@ -1,6 +1,7 @@
 test/
 scripts/
 .github/
+.vscode/
 .gitignore
 *.vsix
 .DS_Store

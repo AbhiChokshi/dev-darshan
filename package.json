@@ -4,7 +4,16 @@
   "description": "A serene, respectful, offline-first Sanatan Mandir inside the Explorer sidebar featuring 56 Hindu deities with sculpted Three.js 3D mudras, personality-matched darshan & aashirvad animations, vahan companions, 2026–2035 festival auto-switch, and gentle editor-wide blessing glow.",
   "version": "0.8.3",
   "publisher": "AbhiChokshi",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1c1220",
+    "theme": "dark"
+  },
   "license": "MIT",
+  "homepage": "https://github.com/AbhiChokshi/dev-darshan#readme",
+  "bugs": {
+    "url": "https://github.com/AbhiChokshi/dev-darshan/issues"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/AbhiChokshi/dev-darshan.git"

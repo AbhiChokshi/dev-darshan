@@ -2,7 +2,7 @@
 
 A serene, respectful, offline-first **Sanatan Mandir** inside your built-in **Explorer** sidebar (`views.explorer`) — zero Activity Bar clutter, zero runtime npm dependencies, zero external CDN calls. Works in **VS Code**, **Antigravity IDE**, **Cursor**, **Windsurf**, **Kiro**, and **VSCodium**.
 
-## Highlights (v0.6.0)
+## Highlights (v0.8.3)
 
 - **Zero Primitive Cartoon Heads — `.glb`-Primary + Classical Temple Portrait Stage (`webview/scene3d.js`):**
   - **Priority 1:** Real sculpted `media/deities/<id>.glb` via `GLTFLoader` (offline Draco + Meshopt) driving `idle`, `bless_abhaya`, `accept_offering`, and `playful_leela` (hard-guarded strictly for `PLAYFUL_LEELA` deities) via `AnimationMixer`.
@@ -21,7 +21,8 @@ A serene, respectful, offline-first **Sanatan Mandir** inside your built-in **Ex
   - **Offline Draco + Meshopt `.glb` Pipeline:** drop `<deity-id>.glb` in `media/deities/` (or `devDarshan.customMediaFolder`) — `DRACOLoader` (local WASM in `media/vendor/three/libs/draco/gltf/`) and `MeshoptDecoder` load fast offline.
   - **Editor Gaze & Whole-Window Aashirvad Glow:** switching files or saving makes the deity glance gently toward the editor pane; clean task/build exit `0` or offering acceptance pulses a soft 900 ms warm-gold editor decoration shimmer (`devDarshan.windowBlessingGlow`) plus status bar blessing (auto-disabled under reduced motion).
   - **GPU Performance & Clean Fallback:** pixel ratio capped at `2`, frozen shadow updates refreshed only on switch, `pause()`/`resume()` when Explorer hides, and automatic 2D fallback (`portrait-3d.jpg`, layered sprites, or upgraded SVGs) when WebGL is unavailable or `Motion` is turned off.
-- **56 Iconographically Verified Deities** (`data/deities.js`), **22 3D vahan companions**, **offline 2026–2035 Panchang festival auto-switch** (`data/festivals.js`, including Day 1–9 Navratri rotation, Ganeshotsav, Rath Yatra, Diwali, Dev Deepawali, Vishwakarma Puja), **search + category filter dropdown**, **Aarti Diya**, optional muted-by-default brass **ghanti** bell, and **daily streak / offering counters**.
+- **Optional Global IDE Gaze (Windows, read-only):** `devDarshan.globalMouseTracking` gently follows your cursor across Editor, Terminal, Explorer, and Chat (safely paused when unfocused/hidden; gracefully no-ops on Linux/macOS where Explorer & typing-cursor gaze still work).
+- **Offline 2026–2035 Panchang Festival Auto-Switch** (`data/festivals.js`, including Day 1–9 Navratri rotation, Ganeshotsav, Rath Yatra, Diwali, Dev Deepawali, Vishwakarma Puja), **56 Iconographically Verified Deities** (`data/deities.js`), **22 3D vahan companions**, **search + category filter dropdown**, **Aarti Diya**, optional muted-by-default brass **ghanti** bell, and **daily streak / offering counters**.
 
 ## Verification, Packaging & Launch (`F5`)
 
@@ -30,11 +31,11 @@ node scripts/verify-deities.js
 node scripts/generate-media.js
 node --test test/*.test.mjs
 npx @vscode/vsce package --no-dependencies
-# outputs dev-darshan-0.8.0.vsix
+# outputs dev-darshan-0.8.3.vsix
 ```
 
-- **Press `F5`** inside `k:\GIT\deity-corner` to launch the Extension Development Host and open **Explorer → Dev Darshan**.
-- **Install `.vsix`:** `code --install-extension dev-darshan-0.8.0.vsix` (or Extensions → `...` → *Install from VSIX...*).
+- **Press `F5`** inside the repo root to launch the Extension Development Host and open **Explorer → Dev Darshan**.
+- **Install `.vsix`:** `code --install-extension dev-darshan-0.8.3.vsix` (or Extensions → `...` → *Install from VSIX...*).
 
 ## License
 

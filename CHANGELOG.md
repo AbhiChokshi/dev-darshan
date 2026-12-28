@@ -1,0 +1,26 @@
+# Changelog
+
+## 0.8.3
+- Encoded optional Windows read-only global mouse gaze helper via UTF-16LE `-EncodedCommand` with comma-concatenated output.
+- Added VS Code Marketplace icon (`media/icon.png`) and gallery banner metadata.
+
+## 0.8.2
+- Added optional read-only global IDE mouse gaze tracking (Windows, paused when unfocused/hidden) + typing cursor priority.
+
+## 0.8.1
+- Fixed sequential 1..N numbering and rank-order sorting in deity selector.
+
+## 0.8.0
+- Renamed extension ID, view ID, commands, and settings to `AbhiChokshi.dev-darshan`.
+
+## 0.7.0
+- Living GLSL 3D depth-relief sanctum with subtle breathing, dynamic diya normals, dust motes, and falling petals.
+
+## 0.6.0
+- Classical 3D temple stage (`.glb`-primary with portrait plate stage, marigold toran, Top 10 asset-gated list).
+
+## 0.5.0
+- Rich sanctum lighting, visible vahans, synced expanding blessing ring, 3-source gaze, and traditional names.
+
+## 0.4.0
+- 56 iconographic 3D deity rigs, mudras, PBR maps, HDR bloom, offline Draco/Meshopt, and editor-wide aashirvad shimmer.
