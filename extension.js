@@ -205,26 +205,16 @@ class DevDarshanController {
   <script type="importmap" nonce="${nonce}">${importMap}</script>
 </head>
 <body>
-  <div id="app" class="dc-app">
+  <div id="app" class="dc-app dc-minimal">
     <div id="dcMilestone" class="dc-milestone dc-hidden">
       <span id="dcMilestoneText"></span>
-      <button id="dcMilestoneDismiss" class="dc-mini-btn" type="button">Close</button>
+      <button id="dcMilestoneDismiss" class="dc-mini-btn" type="button">×</button>
     </div>
 
-    <div id="dcShrine" class="dc-shrine">
+    <div id="dcShrine" class="dc-shrine dc-shrine-minimal">
       <div id="dcFestOverlay" class="dc-fest-overlay" aria-hidden="true"></div>
 
-      <div class="dc-shrine-head">
-        <button id="dcPrev" class="dc-icon-btn" type="button" title="Previous deity" aria-label="Previous deity">‹</button>
-        <div class="dc-title-wrap">
-          <div id="dcDeityName" class="dc-deity-name"></div>
-          <div id="dcDeityMeta" class="dc-muted"></div>
-        </div>
-        <button id="dcFav" class="dc-icon-btn" type="button" title="Pin favorite" aria-label="Pin favorite">☆</button>
-        <button id="dcNext" class="dc-icon-btn" type="button" title="Next deity" aria-label="Next deity">›</button>
-      </div>
-
-      <div id="dcPortraitStage" class="dc-portrait-stage" title="Click deity to offer primary prasad • Move mouse for 3D depth">
+      <div id="dcPortraitStage" class="dc-portrait-stage" title="Click deity to offer prasad · Click diya to toggle aarti">
         <div id="dc3DRig" class="dc-3d-rig">
           <div id="dcPetals" class="dc-petals" aria-hidden="true"></div>
           <div id="dcAuraBurst" class="dc-aura-burst" aria-hidden="true"></div>
@@ -242,47 +232,16 @@ class DevDarshanController {
         </div>
       </div>
 
-      <div id="dcBlessing" class="dc-blessing" role="status" aria-live="polite"></div>
-
-      <button id="dcVahanBadge" class="dc-vahan-badge" type="button" title="Click to greet companion">
-        <span id="dcVahanIcon" class="dc-vahan-icon"></span>
-        <span id="dcVahanText"></span>
-      </button>
-
-      <div class="dc-offerings-label">Offer Prasad / Chadhava</div>
-      <div id="dcOfferings" class="dc-offerings"></div>
-
-      <div class="dc-toolbar">
-        <button id="dcDiyaBtn" class="dc-tool-btn" type="button">🪔 Diya</button>
-        <button id="dcSoundBtn" class="dc-tool-btn" type="button">🔇 Bell</button>
-        <button id="dcMotionBtn" class="dc-tool-btn" type="button">✨ Motion</button>
-        <span id="dcStats" class="dc-stats">0 · 0d</span>
+      <div class="dc-minimal-meta">
+        <span id="dcDeityName" class="dc-deity-name"></span>
+        <span id="dcDeityMeta" class="dc-muted"></span>
       </div>
-    </div>
 
-    <div id="dcFestBanner" class="dc-fest-banner dc-hidden">
-      <div>
-        <strong id="dcFestTitle"></strong>
+      <div id="dcBlessing" class="dc-blessing dc-blessing-minimal" role="status" aria-live="polite"></div>
+
+      <div id="dcFestBanner" class="dc-fest-note dc-hidden">
+        <span id="dcFestTitle"></span>
         <span id="dcFestSub" class="dc-muted"></span>
-      </div>
-      <div id="dcFestActions" class="dc-fest-actions">
-        <div id="dcFestSwitcher" class="dc-switcher"></div>
-        <button id="dcKeepChosen" class="dc-mini-btn" type="button" title="Keep your chosen deity during festivals">Keep Mine</button>
-      </div>
-    </div>
-
-    <div class="dc-controls-card">
-      <div class="dc-search-row">
-        <input id="dcSearch" class="dc-input" type="search" placeholder="Search deities, vahan, offering..." aria-label="Search deities" />
-        <select id="dcCategory" class="dc-select" title="Filter category" aria-label="Filter category"></select>
-        <select id="dcFestSelect" class="dc-select" title="Preview festival theme" aria-label="Preview festival"></select>
-      </div>
-      <div id="dcListWrap" class="dc-list-wrap">
-        <div class="dc-list-head">
-          <span id="dcCount">56 deities</span>
-          <span class="dc-muted">Favorites pinned on top</span>
-        </div>
-        <div id="dcDeityList" class="dc-deity-list"></div>
       </div>
     </div>
   </div>
@@ -686,6 +645,55 @@ class DevDarshanController {
     this.context.globalState.update('devDarshan.keepChosen', false);
     this.pushState();
   }
+
+  getVisibleDeities() {
+    const customFolder = this.getConfig().customMediaFolder;
+    const builtInDir = path.join(this.context.extensionPath, 'media', 'deities');
+    const search3dDirs = [customFolder, builtInDir];
+    const has3d = ACTIVE_DEITIES.filter((d) => {
+      const dummyUri = (p) => p;
+      return Boolean(resolveDeityGlb(search3dDirs, d.id, dummyUri) || resolveDeityPortraitPlate(search3dDirs, d.id, dummyUri));
+    });
+    return has3d.length > 0 ? has3d : ACTIVE_DEITIES;
+  }
+
+  async pickDeity() {
+    const favSet = new Set(this.favorites);
+    const list = [...this.getVisibleDeities()].sort((a, b) => {
+      const fa = favSet.has(a.id) ? 1 : 0;
+      const fb = favSet.has(b.id) ? 1 : 0;
+      return fa !== fb ? fb - fa : (a.rank || a.number) - (b.rank || b.number);
+    });
+    const items = list.map((d) => ({
+      label: `${favSet.has(d.id) ? '$(star-full) ' : ''}${d.name}`,
+      description: d.vahan.split('(')[0].trim(),
+      detail: d.category,
+      id: d.id,
+    }));
+    const picked = await vscode.window.showQuickPick(items, {
+      placeHolder: 'Switch deity (favorites pinned on top)',
+      matchOnDescription: true,
+      matchOnDetail: true,
+    });
+    if (!picked) return;
+    this.selectedDeityId = picked.id;
+    this.context.globalState.update('devDarshan.selectedDeityId', picked.id);
+    if (this.getConfig().festivalPreview) {
+      this.keepChosen = true;
+      this.context.globalState.update('devDarshan.keepChosen', true);
+    }
+    this.pushState();
+  }
+
+  stepDeity(delta) {
+    const list = this.getVisibleDeities();
+    if (list.length === 0) return;
+    const idx = Math.max(0, list.findIndex((d) => d.id === this.selectedDeityId));
+    const next = list[(idx + delta + list.length) % list.length];
+    this.selectedDeityId = next.id;
+    this.context.globalState.update('devDarshan.selectedDeityId', next.id);
+    this.pushState();
+  }
 }
 
 function activate(context) {
@@ -701,7 +709,29 @@ function activate(context) {
     vscode.commands.registerCommand('devDarshan.offerPrasad', () => {
       if (ctrl.view) ctrl.view.webview.postMessage({ type: 'triggerPrimaryOffering' });
     }),
+    vscode.commands.registerCommand('devDarshan.selectDeity', () => ctrl.pickDeity()),
+    vscode.commands.registerCommand('devDarshan.toggleFavorite', () => {
+      const id = getDeityById(ctrl.selectedDeityId).id;
+      const set = new Set(ctrl.favorites);
+      if (set.has(id)) set.delete(id);
+      else set.add(id);
+      ctrl.favorites = [...set];
+      context.globalState.update('devDarshan.favorites', ctrl.favorites);
+      ctrl.pushState();
+    }),
+    vscode.commands.registerCommand('devDarshan.prevDeity', () => ctrl.stepDeity(-1)),
+    vscode.commands.registerCommand('devDarshan.nextDeity', () => ctrl.stepDeity(1)),
     vscode.commands.registerCommand('devDarshan.previewFestival', () => ctrl.pickFestivalPreview()),
+    vscode.commands.registerCommand('devDarshan.toggleSound', async () => {
+      const cfg = vscode.workspace.getConfiguration('devDarshan');
+      await cfg.update('soundEnabled', !cfg.get('soundEnabled', false), vscode.ConfigurationTarget.Global);
+      ctrl.pushState();
+    }),
+    vscode.commands.registerCommand('devDarshan.toggleMotion', async () => {
+      const cfg = vscode.workspace.getConfiguration('devDarshan');
+      await cfg.update('reducedMotion', !cfg.get('reducedMotion', false), vscode.ConfigurationTarget.Global);
+      ctrl.pushState();
+    }),
     vscode.commands.registerCommand('devDarshan.giveAashirvad', () => ctrl.triggerWindowBlessingGlow(ctrl.selectedDeityId)),
     vscode.window.onDidChangeWindowState(() => ctrl.syncGlobalMouseTracker()),
     vscode.window.onDidChangeActiveTextEditor(() => ctrl.postEditorEvent('editorChanged')),

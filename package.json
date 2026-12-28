@@ -2,7 +2,7 @@
   "name": "dev-darshan",
   "displayName": "Dev Darshan — Sanatan Mandir",
   "description": "A serene, respectful, offline-first Sanatan Mandir inside the Explorer sidebar featuring 56 Hindu deities with sculpted Three.js 3D mudras, personality-matched darshan & aashirvad animations, vahan companions, 2026–2035 festival auto-switch, and gentle editor-wide blessing glow.",
-  "version": "0.8.3",
+  "version": "0.9.0",
   "publisher": "abofficial",
   "icon": "media/icon.png",
   "galleryBanner": {
@@ -45,11 +45,31 @@
     },
     "commands": [
       { "command": "devDarshan.focus", "title": "Dev Darshan: Open Mandir in Explorer" },
-      { "command": "devDarshan.offerPrasad", "title": "Dev Darshan: Offer Primary Prasad" },
-      { "command": "devDarshan.lightDiya", "title": "Dev Darshan: Toggle Aarti Diya" },
-      { "command": "devDarshan.previewFestival", "title": "Dev Darshan: Preview Festival Theme" },
-      { "command": "devDarshan.giveAashirvad", "title": "Dev Darshan: Give Aashirvad Window Glow" }
+      { "command": "devDarshan.lightDiya", "title": "Toggle Aarti Diya", "category": "Dev Darshan", "icon": "$(flame)" },
+      { "command": "devDarshan.offerPrasad", "title": "Offer Primary Prasad", "category": "Dev Darshan", "icon": "$(gift)" },
+      { "command": "devDarshan.giveAashirvad", "title": "Give Aashirvad Glow", "category": "Dev Darshan", "icon": "$(sparkle)" },
+      { "command": "devDarshan.selectDeity", "title": "Switch Deity", "category": "Dev Darshan", "icon": "$(account)" },
+      { "command": "devDarshan.toggleFavorite", "title": "Pin / Unpin Favorite", "category": "Dev Darshan", "icon": "$(star-empty)" },
+      { "command": "devDarshan.prevDeity", "title": "Previous Deity", "category": "Dev Darshan", "icon": "$(chevron-left)" },
+      { "command": "devDarshan.nextDeity", "title": "Next Deity", "category": "Dev Darshan", "icon": "$(chevron-right)" },
+      { "command": "devDarshan.previewFestival", "title": "Preview Festival Theme", "category": "Dev Darshan", "icon": "$(calendar)" },
+      { "command": "devDarshan.toggleSound", "title": "Toggle Ghanti Bell", "category": "Dev Darshan", "icon": "$(unmute)" },
+      { "command": "devDarshan.toggleMotion", "title": "Toggle Motion", "category": "Dev Darshan", "icon": "$(play-circle)" }
     ],
+    "menus": {
+      "view/title": [
+        { "command": "devDarshan.lightDiya", "when": "view == devDarshan.explorerView", "group": "navigation@1" },
+        { "command": "devDarshan.offerPrasad", "when": "view == devDarshan.explorerView", "group": "navigation@2" },
+        { "command": "devDarshan.giveAashirvad", "when": "view == devDarshan.explorerView", "group": "navigation@3" },
+        { "command": "devDarshan.selectDeity", "when": "view == devDarshan.explorerView", "group": "navigation@4" },
+        { "command": "devDarshan.toggleFavorite", "when": "view == devDarshan.explorerView", "group": "navigation@5" },
+        { "command": "devDarshan.prevDeity", "when": "view == devDarshan.explorerView", "group": "1_actions@1" },
+        { "command": "devDarshan.nextDeity", "when": "view == devDarshan.explorerView", "group": "1_actions@2" },
+        { "command": "devDarshan.previewFestival", "when": "view == devDarshan.explorerView", "group": "1_actions@3" },
+        { "command": "devDarshan.toggleSound", "when": "view == devDarshan.explorerView", "group": "1_actions@4" },
+        { "command": "devDarshan.toggleMotion", "when": "view == devDarshan.explorerView", "group": "1_actions@5" }
+      ]
+    },
     "configuration": {
       "title": "Dev Darshan",
       "properties": {

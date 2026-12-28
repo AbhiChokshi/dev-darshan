@@ -253,6 +253,7 @@
 
   function renderFestivalPicker() {
     const sel = $('dcFestSelect');
+    if (!sel) return;
     if (sel.options.length === 0) {
       const autoOpt = document.createElement('option');
       autoOpt.value = '';
@@ -273,88 +274,99 @@
     const overlay = $('dcFestOverlay');
     const banner = $('dcFestBanner');
     const switcher = $('dcFestSwitcher');
-    shrine.className = 'dc-shrine';
+    shrine.className = 'dc-shrine dc-shrine-minimal';
 
     const active = state.activeFestival;
     if (!active) {
       overlay.innerHTML = '';
-      banner.classList.add('dc-hidden');
+      if (banner) banner.classList.add('dc-hidden');
       return;
     }
     const fest = active.festival;
     shrine.classList.add(fest.themeClass);
     overlay.innerHTML = Art.renderFestivalOverlaySvg(fest.id);
-    banner.classList.remove('dc-hidden');
-    $('dcFestTitle').textContent = `${fest.name}${active.dayNumber ? ` · Day ${active.dayNumber}` : ''}${active.isPreview ? ' (Preview)' : ''}`;
-    $('dcFestSub').textContent = `Special: ${fest.specialOffering}`;
+    if (banner) banner.classList.remove('dc-hidden');
+    if ($('dcFestTitle')) $('dcFestTitle').textContent = `${fest.name}${active.dayNumber ? ` · Day ${active.dayNumber}` : ''}${active.isPreview ? ' (Preview)' : ''}`;
+    if ($('dcFestSub')) $('dcFestSub').textContent = fest.specialOffering;
 
     const keepBtn = $('dcKeepChosen');
-    keepBtn.classList.toggle('active', Boolean(state.keepChosen));
-    keepBtn.textContent = state.keepChosen ? 'Keeping Mine' : 'Keep Mine';
+    if (keepBtn) {
+      keepBtn.classList.toggle('active', Boolean(state.keepChosen));
+      keepBtn.textContent = state.keepChosen ? 'Keeping Mine' : 'Keep Mine';
+    }
 
-    switcher.innerHTML = '';
-    if (fest.deities.length > 1) {
-      for (const id of fest.deities.slice(0, 4)) {
-        const d = state.deities.find((x) => x.id === id);
-        if (!d) continue;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = `dc-mini-btn${state.selectedDeityId === d.id ? ' active' : ''}`;
-        b.textContent = d.name.replace(/^Navdurga — /, '').split(' ')[0];
-        b.addEventListener('click', () => vscode.postMessage({ type: 'selectDeity', id: d.id }));
-        switcher.appendChild(b);
+    if (switcher) {
+      switcher.innerHTML = '';
+      if (fest.deities.length > 1) {
+        for (const id of fest.deities.slice(0, 4)) {
+          const d = state.deities.find((x) => x.id === id);
+          if (!d) continue;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `dc-mini-btn${state.selectedDeityId === d.id ? ' active' : ''}`;
+          b.textContent = d.name.replace(/^Navdurga — /, '').split(' ')[0];
+          b.addEventListener('click', () => vscode.postMessage({ type: 'selectDeity', id: d.id }));
+          switcher.appendChild(b);
+        }
       }
     }
   }
 
   function renderDeityStage(deity) {
-    $('dcDeityName').textContent = deity.name;
-    const count = (state.offeringsByDeity && state.offeringsByDeity[deity.id]) || 0;
-    $('dcDeityMeta').textContent = `${deity.vahan.split('(')[0].trim()} · ${count} offered`;
-
     const isFav = (state.favorites || []).includes(deity.id);
+    if ($('dcDeityName')) $('dcDeityName').textContent = `${isFav ? '★ ' : ''}${deity.name}`;
+    const count = (state.offeringsByDeity && state.offeringsByDeity[deity.id]) || 0;
+    if ($('dcDeityMeta')) $('dcDeityMeta').textContent = `${deity.vahan.split('(')[0].trim()} · ${count} · ${state.streak || 0}d`;
+
     const favBtn = $('dcFav');
-    favBtn.textContent = isFav ? '★' : '☆';
-    favBtn.classList.toggle('fav', isFav);
+    if (favBtn) {
+      favBtn.textContent = isFav ? '★' : '☆';
+      favBtn.classList.toggle('fav', isFav);
+    }
 
     ensureStage3D(deity);
 
-    $('dcDiyaCorner').classList.toggle('dc-diya-lit', Boolean(state.diyaLit));
-    $('dcPortraitStage').classList.toggle('dc-stage-lit', Boolean(state.diyaLit));
-    $('dcDiyaBtn').classList.toggle('active', Boolean(state.diyaLit));
-    $('dcSoundBtn').classList.toggle('active', Boolean(state.soundEnabled));
-    $('dcSoundBtn').textContent = state.soundEnabled ? '🔔 Bell' : '🔇 Bell';
-    $('dcMotionBtn').textContent = isReducedMotion() ? '🌙 Calm' : '✨ Motion';
-    $('dcStats').textContent = `${state.totalOfferings || 0} · ${state.streak || 0}d`;
+    if ($('dcDiyaCorner')) $('dcDiyaCorner').classList.toggle('dc-diya-lit', Boolean(state.diyaLit));
+    if ($('dcPortraitStage')) $('dcPortraitStage').classList.toggle('dc-stage-lit', Boolean(state.diyaLit));
+    if ($('dcDiyaBtn')) $('dcDiyaBtn').classList.toggle('active', Boolean(state.diyaLit));
+    if ($('dcSoundBtn')) {
+      $('dcSoundBtn').classList.toggle('active', Boolean(state.soundEnabled));
+      $('dcSoundBtn').textContent = state.soundEnabled ? '🔔 Bell' : '🔇 Bell';
+    }
+    if ($('dcMotionBtn')) $('dcMotionBtn').textContent = isReducedMotion() ? '🌙 Calm' : '✨ Motion';
+    if ($('dcStats')) $('dcStats').textContent = `${state.totalOfferings || 0} · ${state.streak || 0}d`;
 
-    $('dcVahanIcon').innerHTML = Art.renderVahanSvg(deity.vahanKey);
-    $('dcVahanText').textContent = `Vahan: ${deity.vahan}`;
+    if ($('dcVahanIcon')) $('dcVahanIcon').innerHTML = Art.renderVahanSvg(deity.vahanKey);
+    if ($('dcVahanText')) $('dcVahanText').textContent = `Vahan: ${deity.vahan}`;
 
     const offWrap = $('dcOfferings');
-    offWrap.innerHTML = '';
-    deity.offerings.forEach((off) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'dc-offer-btn';
-      btn.title = `Offer ${off.name}`;
-      const iconBox = document.createElement('span');
-      iconBox.className = 'dc-offer-icon';
-      iconBox.appendChild(renderOfferingVisual(off));
-      const label = document.createElement('span');
-      label.textContent = off.name;
-      btn.appendChild(iconBox);
-      btn.appendChild(label);
-      btn.addEventListener('click', () => runOfferingSequence(deity, off));
-      offWrap.appendChild(btn);
-    });
+    if (offWrap) {
+      offWrap.innerHTML = '';
+      deity.offerings.forEach((off) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dc-offer-btn';
+        btn.title = `Offer ${off.name}`;
+        const iconBox = document.createElement('span');
+        iconBox.className = 'dc-offer-icon';
+        iconBox.appendChild(renderOfferingVisual(off));
+        const label = document.createElement('span');
+        label.textContent = off.name;
+        btn.appendChild(iconBox);
+        btn.appendChild(label);
+        btn.addEventListener('click', () => runOfferingSequence(deity, off));
+        offWrap.appendChild(btn);
+      });
+    }
 
-    if (!$('dcBlessing').textContent) $('dcBlessing').textContent = deity.blessing;
+    if ($('dcBlessing') && !$('dcBlessing').textContent) $('dcBlessing').textContent = deity.blessing;
   }
 
   function renderDeityList() {
-    const list = filteredDeities();
-    $('dcCount').textContent = `${list.length} of ${state.deities.length}`;
     const wrap = $('dcDeityList');
+    if (!wrap) return;
+    const list = filteredDeities();
+    if ($('dcCount')) $('dcCount').textContent = `${list.length} of ${state.deities.length}`;
     wrap.innerHTML = '';
     const favSet = new Set(state.favorites || []);
     list.forEach((d, idx) => {
@@ -562,36 +574,40 @@
     }
   }
 
-  $('dcSearch').addEventListener('input', (ev) => {
-    searchQuery = ev.target.value || '';
-    renderDeityList();
-  });
+  if ($('dcSearch')) {
+    $('dcSearch').addEventListener('input', (ev) => {
+      searchQuery = ev.target.value || '';
+      renderDeityList();
+    });
+  }
   if ($('dcCategory')) {
     $('dcCategory').addEventListener('change', (ev) => {
       activeCategory = ev.target.value || 'All';
       renderDeityList();
     });
   }
-  $('dcFestSelect').addEventListener('change', (ev) => vscode.postMessage({ type: 'setFestivalPreview', festivalId: ev.target.value || '' }));
-  $('dcKeepChosen').addEventListener('click', () => vscode.postMessage({ type: 'toggleKeepChosen' }));
-  $('dcPrev').addEventListener('click', () => stepSelection(-1));
-  $('dcNext').addEventListener('click', () => stepSelection(1));
-  $('dcFav').addEventListener('click', () => { const d = currentDeity(); if (d) vscode.postMessage({ type: 'toggleFavorite', id: d.id }); });
-  $('dcDiyaCorner').addEventListener('click', (ev) => { ev.stopPropagation(); playGhanti(); vscode.postMessage({ type: 'toggleDiya' }); });
-  $('dcDiyaBtn').addEventListener('click', () => { playGhanti(); vscode.postMessage({ type: 'toggleDiya' }); });
-  $('dcSoundBtn').addEventListener('click', () => vscode.postMessage({ type: 'toggleSound' }));
-  $('dcMotionBtn').addEventListener('click', () => vscode.postMessage({ type: 'toggleMotion' }));
-  $('dcMilestoneDismiss').addEventListener('click', () => vscode.postMessage({ type: 'dismissMilestone' }));
-  $('dcVahanBadge').addEventListener('click', () => {
-    const d = currentDeity();
-    if (!d) return;
-    if (scene3d) scene3d.greetVahan();
-    const badge = $('dcVahanBadge');
-    badge.classList.remove('dc-vahan-hop');
-    void badge.offsetWidth;
-    badge.classList.add('dc-vahan-hop');
-    $('dcBlessing').textContent = d.vahanReaction;
-  });
+  if ($('dcFestSelect')) $('dcFestSelect').addEventListener('change', (ev) => vscode.postMessage({ type: 'setFestivalPreview', festivalId: ev.target.value || '' }));
+  if ($('dcKeepChosen')) $('dcKeepChosen').addEventListener('click', () => vscode.postMessage({ type: 'toggleKeepChosen' }));
+  if ($('dcPrev')) $('dcPrev').addEventListener('click', () => stepSelection(-1));
+  if ($('dcNext')) $('dcNext').addEventListener('click', () => stepSelection(1));
+  if ($('dcFav')) $('dcFav').addEventListener('click', () => { const d = currentDeity(); if (d) vscode.postMessage({ type: 'toggleFavorite', id: d.id }); });
+  if ($('dcDiyaCorner')) $('dcDiyaCorner').addEventListener('click', (ev) => { ev.stopPropagation(); playGhanti(); vscode.postMessage({ type: 'toggleDiya' }); });
+  if ($('dcDiyaBtn')) $('dcDiyaBtn').addEventListener('click', () => { playGhanti(); vscode.postMessage({ type: 'toggleDiya' }); });
+  if ($('dcSoundBtn')) $('dcSoundBtn').addEventListener('click', () => vscode.postMessage({ type: 'toggleSound' }));
+  if ($('dcMotionBtn')) $('dcMotionBtn').addEventListener('click', () => vscode.postMessage({ type: 'toggleMotion' }));
+  if ($('dcMilestoneDismiss')) $('dcMilestoneDismiss').addEventListener('click', () => vscode.postMessage({ type: 'dismissMilestone' }));
+  if ($('dcVahanBadge')) {
+    $('dcVahanBadge').addEventListener('click', () => {
+      const d = currentDeity();
+      if (!d) return;
+      if (scene3d) scene3d.greetVahan();
+      const badge = $('dcVahanBadge');
+      badge.classList.remove('dc-vahan-hop');
+      void badge.offsetWidth;
+      badge.classList.add('dc-vahan-hop');
+      $('dcBlessing').textContent = d.vahanReaction;
+    });
+  }
 
   document.addEventListener('visibilitychange', () => {
     viewVisible = !document.hidden;

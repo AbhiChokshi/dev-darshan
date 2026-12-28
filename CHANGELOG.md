@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+- Redesigned Explorer view to minimal, serene **VS Code Pets–style** layout: full-bleed 3D sanctum with zero button rows, dropdowns, search bars, or card clutter inside the panel.
+- Moved all actions to native VS Code `view/title` Codicon header icons (`Diya`, `Offer Prasad`, `Aashirvad`, `Switch Deity` fuzzy QuickPick, `Favorite` + overflow menu).
+- Updated Marketplace publisher ID to `abofficial`.
+
 ## 0.8.3
 - Encoded optional Windows read-only global mouse gaze helper via UTF-16LE `-EncodedCommand` with comma-concatenated output.
 - Added VS Code Marketplace icon (`media/icon.png`) and gallery banner metadata.
