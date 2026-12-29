@@ -618,6 +618,7 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
   let randomGaze = { x: 0, y: 0, nextAt: 4.5 };
   let ringWave = null;
   let offerSeq = null;
+  let aartiSeq = null;
   let glanceEditorTimer = 0;
   let bellSwing = 0;
 
@@ -823,6 +824,25 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
     triggerPetalShower();
   }
 
+  function triggerAashirvad() {
+    if (disposed) return;
+    startRingWave();
+    burstSparkles(0, 0.14, 0.35);
+    if (currentGltf) playGltfClip('bless_abhaya', true);
+    if (typeof callbacks.onAashirvad === 'function' && currentDeity) callbacks.onAashirvad(currentDeity);
+  }
+
+  function playAarti() {
+    if (disposed) return Promise.resolve(false);
+    setDiyaLit(true);
+    bellSwing = 1.0;
+    triggerPetalShower();
+    burstSparkles(0, 0.1, 0.65);
+    return new Promise((resolve) => {
+      aartiSeq = { t: 0, dur: 3.0, waveFired: false, resolve };
+    });
+  }
+
   function playOffering(offering) {
     if (disposed || offerSeq) return Promise.resolve(false);
     clearSlot(offeringSlot);
@@ -894,12 +914,37 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
     const elapsed = timer.getElapsed();
     if (mixer) mixer.update(dt);
 
-    // Warm flickering brass diya
+    // Warm flickering brass diya (orbits 3 clockwise circles during Perform Aarti!)
+    if (aartiSeq) {
+      aartiSeq.t += dt;
+      const p = Math.min(1, aartiSeq.t / aartiSeq.dur);
+      const ang = -p * Math.PI * 6; // 3 smooth clockwise circles
+      const env = Math.sin(p * Math.PI);
+      const tx = THREE.MathUtils.lerp(-1.06, Math.cos(ang) * 0.72, Math.min(1, env * 2.2));
+      const ty = THREE.MathUtils.lerp(-0.94, 0.08 + Math.sin(ang) * 0.62, Math.min(1, env * 2.2));
+      const tz = THREE.MathUtils.lerp(0.72, 1.02, Math.min(1, env * 2.2));
+      diya.group.position.set(tx, ty, tz);
+      diya.group.scale.setScalar(0.88 + env * 0.22);
+      diyaLight.position.set(tx, ty + 0.18, tz + 0.25);
+      if (p >= 0.45 && !aartiSeq.waveFired) {
+        aartiSeq.waveFired = true;
+        startRingWave();
+        burstSparkles(0, 0.12, 0.45);
+      }
+      if (p >= 1) {
+        diya.group.position.set(-1.06, -0.94, 0.72);
+        diya.group.scale.setScalar(0.88);
+        diyaLight.position.set(-1.05, -0.58, 1.15);
+        const done = aartiSeq.resolve;
+        aartiSeq = null;
+        done(true);
+      }
+    }
     if (diyaLit) {
       const fl = 1 + Math.sin(elapsed * 9.5) * 0.08 + Math.sin(elapsed * 15.2) * 0.04;
       diya.flameGroup.scale.set(0.96 + fl * 0.04, fl, 0.96 + fl * 0.04);
       diya.flameGroup.rotation.z = Math.sin(elapsed * 6.5) * 0.07;
-      diyaLight.intensity = 0.62 + Math.sin(elapsed * 8.2) * 0.16 + (offerSeq ? 0.34 : 0);
+      diyaLight.intensity = 0.62 + Math.sin(elapsed * 8.2) * 0.16 + (offerSeq || aartiSeq ? 0.42 : 0);
     } else {
       diyaLight.intensity = 0;
     }
@@ -950,7 +995,7 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
         startRingWave();
         burstSparkles(0, 0.12, 0.35);
       }
-      tAura = Math.sin(Math.min(1, t / 2.8) * Math.PI) * 0.28;
+      tAura = Math.max(tAura, Math.sin(Math.min(1, t / 2.8) * Math.PI) * 0.28);
       if (offerSeq.profile === 'PLAYFUL_LEELA' && t >= 1.1 && t < 1.9) {
         tLift += Math.sin(((t - 1.1) / 0.8) * Math.PI) * 0.032;
       }
@@ -967,6 +1012,9 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
       }
     }
 
+    if (aartiSeq) {
+      tAura = Math.max(tAura, Math.sin(Math.min(1, aartiSeq.t / aartiSeq.dur) * Math.PI) * 0.42);
+    }
     damp.rotY = THREE.MathUtils.damp(damp.rotY, tRotY, 9, dt);
     damp.rotX = THREE.MathUtils.damp(damp.rotX, tRotX, 9, dt);
     damp.liftY = THREE.MathUtils.damp(damp.liftY, tLift, 6, dt);
@@ -1044,6 +1092,8 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
   return {
     setDeity,
     playOffering,
+    playAarti,
+    triggerAashirvad,
     reactEditorEvent,
     greetVahan,
     setDiyaLit,

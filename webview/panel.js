@@ -71,19 +71,23 @@
     const diya = $('dcDiyaCorner');
     const aura = $('dcAuraBurst');
     const blessing = $('dcBlessing');
-    if (aura) aura.classList.add('show');
-    if (blessing) blessing.textContent = `Aarti for ${d.name}...`;
+    if (blessing) blessing.textContent = `Performing Aarti for ${d.name}...`;
     spawnPetalsAndSparkles();
     playGhanti();
     playShankh();
-    if (diya && !isReducedMotion()) {
-      diya.classList.remove('dc-aarti-orbit');
-      void diya.offsetWidth;
-      diya.classList.add('dc-aarti-orbit');
+    if (scene3d && $('dcPortrait').dataset.mode === 'webgl' && typeof scene3d.playAarti === 'function') {
+      await scene3d.playAarti();
+    } else {
+      if (aura) aura.classList.add('show');
+      if (diya && !isReducedMotion()) {
+        diya.classList.remove('dc-aarti-orbit');
+        void diya.offsetWidth;
+        diya.classList.add('dc-aarti-orbit');
+      }
+      await wait(2400);
+      if (diya) diya.classList.remove('dc-aarti-orbit');
+      if (aura) aura.classList.remove('show');
     }
-    await wait(2400);
-    if (diya) diya.classList.remove('dc-aarti-orbit');
-    if (aura) aura.classList.remove('show');
     if (blessing) blessing.textContent = d.blessing;
     vscode.postMessage({ type: 'aashirvadGlow', id: d.id });
     animBusy = false;
@@ -677,6 +681,17 @@
         const el = $('dcBlessing');
         if (el) el.textContent = labels[next] || next;
       }
+    } else if (ev.data.type === 'triggerAashirvad') {
+      const d = currentDeity();
+      playGhanti();
+      if (scene3d && $('dcPortrait').dataset.mode === 'webgl' && typeof scene3d.triggerAashirvad === 'function') {
+        scene3d.triggerAashirvad();
+      } else if (d) {
+        spawnPetalsAndSparkles();
+        if ($('dcBlessing')) $('dcBlessing').textContent = d.blessing;
+      }
+    } else if (ev.data.type === 'previewChime') {
+      if (window.MandirAudio && window.MandirAudio.playGhanti) window.MandirAudio.playGhanti(true);
     } else if (ev.data.type === 'editorEvent') {
       if (scene3d && viewVisible && !isReducedMotion()) scene3d.reactEditorEvent(ev.data.kind);
     } else if (ev.data.type === 'globalMouse') {

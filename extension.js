@@ -722,6 +722,8 @@ class DevDarshanController {
       if (['off', 'tanpura', 'om', 'temple'].includes(next)) {
         this.ambienceMode = next;
         this.context.globalState.update('devDarshan.ambienceMode', next);
+        const labels = { off: 'Off', tanpura: 'Tanpura', om: 'Om Hum', temple: 'Temple' };
+        vscode.window.setStatusBarMessage(`Dev Darshan soundscape: ${labels[next] || next}`, 3000);
       }
     } else if (msg.type === 'toggleKeepChosen') {
       this.keepChosen = !this.keepChosen;
@@ -773,6 +775,7 @@ class DevDarshanController {
     await vscode.workspace.getConfiguration('devDarshan').update('festivalPreview', picked.id, vscode.ConfigurationTarget.Global);
     this.keepChosen = false;
     this.context.globalState.update('devDarshan.keepChosen', false);
+    vscode.window.setStatusBarMessage(`Dev Darshan festival: ${picked.label}`, 3000);
     this.pushState();
   }
 
@@ -907,6 +910,7 @@ function activate(context) {
       context.globalState.update('devDarshan.soundEnabled', ctrl.soundEnabled);
       vscode.window.setStatusBarMessage(`Dev Darshan sound: ${ctrl.soundEnabled ? 'On' : 'Muted'}`, 2500);
       ctrl.pushState();
+      if (ctrl.soundEnabled && ctrl.view) ctrl.view.webview.postMessage({ type: 'previewChime' });
     }),
     vscode.commands.registerCommand('devDarshan.toggleMotion', () => {
       ctrl.reducedMotion = !ctrl.reducedMotion;
@@ -915,7 +919,10 @@ function activate(context) {
       vscode.window.setStatusBarMessage(`Dev Darshan motion: ${ctrl.reducedMotion ? 'Calm' : 'On'}`, 2500);
       ctrl.pushState();
     }),
-    vscode.commands.registerCommand('devDarshan.giveAashirvad', () => ctrl.triggerWindowBlessingGlow(ctrl.selectedDeityId)),
+    vscode.commands.registerCommand('devDarshan.giveAashirvad', () => {
+      if (ctrl.view) ctrl.view.webview.postMessage({ type: 'triggerAashirvad' });
+      ctrl.triggerWindowBlessingGlow(ctrl.selectedDeityId);
+    }),
     vscode.window.onDidChangeWindowState(() => ctrl.syncGlobalMouseTracker()),
     vscode.window.onDidChangeActiveTextEditor(() => ctrl.postEditorEvent('editorChanged')),
     vscode.window.onDidChangeTextEditorSelection((e) => ctrl.postCursorTrack(e)),

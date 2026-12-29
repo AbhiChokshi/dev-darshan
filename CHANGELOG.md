@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.2
+- **Fixed Real 3D Aarti Orbit (`scene3d.js`):** `Perform Aarti` previously animated the hidden 2D CSS diya behind WebGL; now orbits the live 3D brass diya & flickering flame in 3 smooth clockwise circles directly in front of the deity with golden aura, sparkles, bell sway, optional ghanti/shankh, and window-wide blessing glow.
+- **Fixed `Give Aashirvad Glow`, `Preview Festival Theme`, & `Toggle Ghanti & Shankh`:** Aashirvad now also fires the 3D golden ring wave & sparkles; festival overlay now renders above the stage border (`z-index: 7`) with status-bar confirmation; toggling sound ON plays an immediate bell chime; soundscape cycling posts status-bar feedback.
+- **Distinct Toolbar Icon:** Changed `Give Aashirvad Glow` to `$(sparkle)` so it no longer looks identical to `Pin / Unpin Favorite` (`$(star-empty)`).
+
 ## 0.11.1
 - **Sharp HD Portrait Fix (`webview/scene3d.js`):** Fixed blurry/hazy rendering caused by double tone-mapping & double sRGB encoding (`#include <tonemapping_fragment>` / `<colorspace_fragment>` inside `RELIEF_FRAG` combined with `OutputPass`), aggressive parallax UV warp (`0.058 → 0.016`), high Z-relief (`0.34 → 0.12`), mipmap softening, and under-sized HiDPI composer target.
 
