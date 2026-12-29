@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0
+- **Authentic Sacred Artwork for All 35 Offering Icons (`webview/svgArt.js` + `media/offerings/`):** Replaced all 8 identical generic cream-circle fallbacks (`Tulsi Mala`, `Sindoor`, `Batasha`, `Chandan`, `Chunri`, `Mishri`, `Sweet Pongal/Rice`, `Vel`) and upgraded `Hibiscus`, `Rose`, `Marigold`, `Barfi`, `Bilva`, `Tulsi`, `Lotus`, `Halwa`, `Modak`, `Laddu`, `Makhan`, `Kheer`, `Panchamrit`, and `Morpankh` with detailed traditional illustrations.
+- **Delicate Always-On Marigold & Mango-Leaf Toran:** Added a thin, respectful SVG *toran* with hanging side flower strands & tiny brass bells framing the outer edge of the razor-sharp portrait (never covering the deity's face).
+- **Graceful Devotional Circular Aarti (`requestAnimationFrame`):** Replaced the fast 5-point square CSS keyframes with a buttery-smooth 60fps trigonometric circle (`~9.1s` total: gentle lift → **3 slow clockwise 2.4s rounds** with glowing golden ember trail & bell chime each round → serene settle back to the stand).
+
 ## 0.12.0
 - **Razor-Sharp Retina Sanctum (Fixes Blur Completely):** Portrait plates (`portrait-3d.jpg`) now render natively full-bleed inside the live CSS 3D perspective rig (`dc-3d-rig`) — matching the ultra-sharp clarity of Calm mode with full live 3D tilt tracking your GNOME Wayland/X11/Windows cursor, breathing float, flickering diya, real 3-circle clockwise Aarti orbit, flying prasad offering, petals, sparkles, aura burst, and editor glow (zero WebGL bloom/MSAA blur, zero chunky frame shrinking the deity). Sculpted `.glb` 3D meshes continue mounting Three.js WebGL automatically.
 - **Fixed Fatal Offering Lock Bug:** Guarded missing `#dcVahanBadge` in minimal mode (`if (vahan)`) and wrapped offering/Aarti flows in `try/finally` so `Offer Prasad`, `Choose Specific Prasad…`, and `Perform Aarti` can never throw or hang mid-animation again.

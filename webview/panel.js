@@ -63,35 +63,129 @@
     }
   }
 
+  function ensureSanctumGarland() {
+    const g = $('dcSanctumGarland');
+    if (g && !g.innerHTML && Art && typeof Art.renderDefaultToranSvg === 'function') {
+      g.innerHTML = Art.renderDefaultToranSvg();
+    }
+  }
+
+  function spawnAartiTrail(x, y) {
+    const rigEl = $('dc3DRig');
+    if (!rigEl || isReducedMotion()) return;
+    const dot = document.createElement('span');
+    dot.className = 'dc-aarti-trail';
+    dot.style.left = `${x}px`;
+    dot.style.top = `${y}px`;
+    rigEl.appendChild(dot);
+    if (dot.animate) {
+      dot.animate(
+        [
+          { opacity: 0.92, transform: 'translate(-50%, -50%) scale(1.15)' },
+          { opacity: 0, transform: 'translate(-50%, -68%) scale(0.25)' },
+        ],
+        { duration: 680, easing: 'ease-out', fill: 'forwards' },
+      ).onfinish = () => dot.remove();
+    } else {
+      setTimeout(() => dot.remove(), 500);
+    }
+  }
+
   async function runAartiSequence() {
     if (animBusy || !state) return;
     const d = currentDeity();
     if (!d) return;
     animBusy = true;
     const diya = $('dcDiyaCorner');
+    const rigEl = $('dc3DRig');
     const aura = $('dcAuraBurst');
     const blessing = $('dcBlessing');
+    const prevTransform = diya ? diya.style.transform : '';
     try {
-      if (blessing) blessing.textContent = `Performing Aarti for ${d.name}...`;
+      if (blessing) blessing.textContent = `Aarti · 1 of 3 — ${d.name}`;
+      if (aura) aura.classList.add('show');
       spawnPetalsAndSparkles();
       playGhanti();
       playShankh();
+
       if (scene3d && $('dcPortrait').dataset.mode === 'webgl' && typeof scene3d.playAarti === 'function') {
         await scene3d.playAarti();
+      } else if (diya && rigEl && !isReducedMotion()) {
+        // Silky 60fps trigonometric circular Aarti (3 slow, reverent clockwise rounds, zero corners!).
+        const rw = rigEl.clientWidth || 220;
+        const rh = rigEl.clientHeight || 165;
+        const baseX = 25; // diya center at rest (left:12 + half-width 13)
+        const baseY = rh - 16; // diya flame center at rest (bottom:4 + height 12)
+        const cx = rw * 0.5;
+        const cy = rh * 0.44;
+        const rx = rw * 0.36;
+        const ry = rh * 0.36;
+        const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+        const riseMs = 950;
+        const circleMs = 2400; // unhurried, graceful 2.4s per circle (7.2s for 3 full rounds)
+        const returnMs = 1000;
+        const totalMs = riseMs + circleMs * 3 + returnMs;
+
+        diya.classList.add('dc-aarti-active');
+        let lastTrail = 0;
+        let lastRound = 1;
+        await new Promise((resolve) => {
+          const t0 = performance.now();
+          function step(now) {
+            const el = now - t0;
+            let px, py, sc = 1.1;
+            if (el < riseMs) {
+              const u = ease(el / riseMs);
+              // Start from bottom of circle (cx, cy + ry)
+              px = baseX + (cx - baseX) * u;
+              py = baseY + (cy + ry - baseY) * u;
+              sc = 1 + 0.14 * u;
+            } else if (el < riseMs + circleMs * 3) {
+              const ct = el - riseMs;
+              const round = Math.min(3, Math.floor(ct / circleMs) + 1);
+              if (round !== lastRound) {
+                lastRound = round;
+                if (blessing) blessing.textContent = `Aarti · ${round} of 3 — ${d.name}`;
+                playGhanti();
+                spawnPetalsAndSparkles();
+              }
+              const theta = (ct / circleMs) * Math.PI * 2;
+              // True clockwise circle starting at bottom (6 o'clock -> 9 -> 12 -> 3 -> 6).
+              px = cx - Math.sin(theta) * rx;
+              py = cy + Math.cos(theta) * ry;
+              sc = 1.14 + Math.sin(theta * 2) * 0.04;
+            } else {
+              const u = ease(Math.min(1, (el - riseMs - circleMs * 3) / returnMs));
+              px = cx + (baseX - cx) * u;
+              py = (cy + ry) + (baseY - (cy + ry)) * u;
+              sc = 1.14 - 0.14 * u;
+            }
+            diya.style.transform = `translate3d(${(px - baseX).toFixed(2)}px, ${(py - baseY).toFixed(2)}px, 56px) scale(${sc.toFixed(3)})`;
+            if (now - lastTrail > 48 && el >= riseMs * 0.3 && el <= totalMs - returnMs * 0.3) {
+              lastTrail = now;
+              spawnAartiTrail(px, py);
+            }
+            if (el < totalMs) requestAnimationFrame(step);
+            else resolve();
+          }
+          requestAnimationFrame(step);
+        });
+        diya.classList.remove('dc-aarti-active');
+        diya.style.transform = prevTransform;
       } else {
-        if (aura) aura.classList.add('show');
-        if (diya && !isReducedMotion()) {
-          diya.classList.remove('dc-aarti-orbit');
-          void diya.offsetWidth;
-          diya.classList.add('dc-aarti-orbit');
-        }
         await wait(2400);
-        if (diya) diya.classList.remove('dc-aarti-orbit');
-        if (aura) aura.classList.remove('show');
       }
+
+      if (aura) aura.classList.remove('show');
       if (blessing) blessing.textContent = d.blessing;
       vscode.postMessage({ type: 'aashirvadGlow', id: d.id });
     } finally {
+      if (diya) {
+        diya.classList.remove('dc-aarti-active');
+        diya.style.transform = prevTransform;
+      }
+      if (aura) aura.classList.remove('show');
       animBusy = false;
     }
   }
@@ -619,6 +713,7 @@
   function render() {
     if (!state) return;
     document.body.classList.toggle('dc-reduced', isReducedMotion());
+    ensureSanctumGarland();
     const deity = currentDeity();
     renderCategoryPicker();
     renderFestivalPicker();

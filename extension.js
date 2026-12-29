@@ -245,6 +245,7 @@ class DevDarshanController {
           <div id="dcPetals" class="dc-petals" aria-hidden="true"></div>
           <div id="dcAuraBurst" class="dc-aura-burst" aria-hidden="true"></div>
           <div id="dcPortrait" class="dc-portrait"></div>
+          <div id="dcSanctumGarland" class="dc-sanctum-garland" aria-hidden="true"></div>
           <div class="dc-diya-light" aria-hidden="true"></div>
           <div id="dcThali" class="dc-thali" aria-hidden="true">
             <div class="dc-thali-plate"></div>

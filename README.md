@@ -4,7 +4,7 @@
 
 **A serene, respectful, offline-first Sanatan Mandir inside your IDE — sculpted Three.js 3D sanctum, cross-platform live eye tracking, 3-circle Aarti ritual, offering chooser, sacred Tanpura / Om / Temple soundscape, daily darshan streak chip, 2026–2035 festival auto-switch, and golden editor-wide blessing glow.**
 
-[![Version](https://img.shields.io/badge/version-0.12.0-f59e0b.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.13.0-f59e0b.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-fde047.svg)](LICENSE)
 [![Deps](https://img.shields.io/badge/deps-0-brightgreen.svg)](package.json)
 [![Offline](https://img.shields.io/badge/offline-100%25-38bdf8.svg)](#sacred-soundscape)
@@ -14,7 +14,7 @@
 
 ---
 
-## Highlights (`v0.12.0`)
+## Highlights (`v0.13.0`)
 
 - **Minimal VS Code Pets–Style Sanctum:** Full-bleed 3D temple stage inside **Explorer**, **Source Control**, **Bottom Panel**, or its own **Activity Bar** tab (`Dev Darshan: Move Position`). All actions sit cleanly in the native `view/title` Codicon toolbar.
 - **Cross-Platform Live Eye Tracking:**
@@ -43,10 +43,10 @@
 node scripts/verify-deities.js
 npm test
 npx @vscode/vsce package --no-dependencies
-# outputs dev-darshan-0.12.0.vsix
+# outputs dev-darshan-0.13.0.vsix
 ```
 
-Extensions → `...` → **Install from VSIX…** → `dev-darshan-0.12.0.vsix`.
+Extensions → `...` → **Install from VSIX…** → `dev-darshan-0.13.0.vsix`.
 
 ## License
 
