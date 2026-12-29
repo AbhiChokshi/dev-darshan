@@ -48,6 +48,12 @@ npx @vscode/vsce package --no-dependencies
 
 Extensions → `...` → **Install from VSIX…** → `dev-darshan-0.13.0.vsix`.
 
+## Support
+
+Dev Darshan is free and offline-first. If it brings a moment of calm to your coding day, optional support helps maintain new art and updates:
+
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=github)](https://github.com/sponsors/AbhiChokshi)
+
 ## License
 
 MIT © 2026 Abhi Chokshi
