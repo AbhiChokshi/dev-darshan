@@ -128,6 +128,13 @@ class DevDarshanController {
     this.keepChosen = gs.get('devDarshan.keepChosen', false);
     this.streak = gs.get('devDarshan.streak', 0);
     this.lastOfferingDate = gs.get('devDarshan.lastOfferingDate', '');
+    const initCfg = vscode.workspace.getConfiguration('devDarshan');
+    this.soundEnabled = gs.get('devDarshan.soundEnabled', initCfg.get('soundEnabled', false));
+    this.reducedMotion = gs.get('devDarshan.reducedMotion', initCfg.get('reducedMotion', false));
+    this.ambienceMode = gs.get('devDarshan.ambienceMode', 'off');
+    this.statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 98);
+    this.statusBar.command = 'devDarshan.focus';
+    this.updateStatusBar();
   }
 
   getConfig() {
@@ -136,13 +143,29 @@ class DevDarshanController {
       festivalMode: cfg.get('festivalMode', 'auto'),
       festivalPreview: cfg.get('festivalPreview', ''),
       timezone: cfg.get('timezone', 'Asia/Kolkata'),
-      soundEnabled: cfg.get('soundEnabled', false),
-      reducedMotion: cfg.get('reducedMotion', false),
+      soundEnabled: this.soundEnabled,
+      reducedMotion: this.reducedMotion,
+      showStatusBar: cfg.get('showStatusBar', true),
       codingMilestones: cfg.get('codingMilestones', false),
       windowBlessingGlow: cfg.get('windowBlessingGlow', true),
       globalMouseTracking: cfg.get('globalMouseTracking', true),
       customMediaFolder: String(cfg.get('customMediaFolder', '') || '').trim(),
     };
+  }
+
+  updateStatusBar() {
+    if (!this.statusBar) return;
+    const cfg = this.getConfig();
+    if (!cfg.showStatusBar) {
+      this.statusBar.hide();
+      return;
+    }
+    const deity = getDeityById(this.selectedDeityId);
+    const shortName = deity.name.split(' ')[0];
+    const total = Object.values(this.offeringsByDeity).reduce((a, b) => a + (Number(b) || 0), 0);
+    this.statusBar.text = `$(flame) ${this.streak || 0}d · ${shortName}`;
+    this.statusBar.tooltip = `Dev Darshan — ${deity.name}\n${total} offerings · ${this.streak || 0}d streak\nClick to open Mandir`;
+    this.statusBar.show();
   }
 
   getLocalRoots() {
@@ -185,6 +208,7 @@ class DevDarshanController {
     };
     const nonce = crypto.randomBytes(16).toString('hex');
     const styleUri = wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'webview', 'styles.css')));
+    const audioUri = wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'webview', 'audio.js')));
     const artUri = wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'webview', 'svgArt.js')));
     const panelUri = wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'webview', 'panel.js')));
     const threeModuleUri = wv.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'media', 'vendor', 'three', 'three.module.js')));
@@ -248,6 +272,7 @@ class DevDarshanController {
     </div>
   </div>
 
+  <script nonce="${nonce}" src="${escapeHtml(audioUri.toString())}"></script>
   <script nonce="${nonce}" src="${escapeHtml(artUri.toString())}"></script>
   <script type="module" nonce="${nonce}" src="${escapeHtml(panelUri.toString())}"></script>
 </body>
@@ -384,6 +409,7 @@ class DevDarshanController {
       keepChosen: this.keepChosen,
       soundEnabled: cfg.soundEnabled,
       reducedMotion: cfg.reducedMotion,
+      ambienceMode: this.ambienceMode,
       windowBlessingGlow: cfg.windowBlessingGlow,
       festivalMode: cfg.festivalMode,
       festivalPreview: cfg.festivalPreview,
@@ -394,6 +420,7 @@ class DevDarshanController {
   }
 
   pushState() {
+    this.updateStatusBar();
     if (!this.view) return;
     this.view.webview.postMessage({ type: 'state', payload: this.buildStatePayload() });
   }
@@ -462,7 +489,99 @@ class DevDarshanController {
   }
 
   startGlobalMouseTracker() {
-    if (this.mouseProc || process.platform !== 'win32') return;
+    if (this.mouseProc) return;
+    if (process.platform === 'linux' && (process.env.DISPLAY || process.env.WAYLAND_DISPLAY)) {
+      const py = [
+        'import ctypes, os, re, subprocess, sys, time',
+        'try:',
+        '  from gi.repository import Gio, GLib',
+        '  bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)',
+        '  def read_dbus():',
+        '    res = bus.call_sync("org.gnome.Shell", "/io/github/abofficial/DevDioramaPointer", "io.github.abofficial.DevDioramaPointer", "GetPointer", None, GLib.VariantType("(dd)"), Gio.DBusCallFlags.NONE, 250, None)',
+        '    rx, ry = res.unpack()',
+        '    return (round(max(-1.0, min(1.0, (float(rx) - 0.12) * 2.1)), 3), round(max(-1.0, min(1.0, (float(ry) - 0.28) * 2.1)), 3))',
+        '  last = read_dbus()',
+        '  sys.stdout.write(f"{last[0]},{last[1]}\\n"); sys.stdout.flush()',
+        '  while True:',
+        '    time.sleep(0.04)',
+        '    cur = read_dbus()',
+        '    if cur != last:',
+        '      last = cur',
+        '      sys.stdout.write(f"{cur[0]},{cur[1]}\\n"); sys.stdout.flush()',
+        'except Exception:',
+        '  pass',
+        'if not os.environ.get("DISPLAY"):',
+        '  sys.exit(0)',
+        'if os.environ.get("XDG_SESSION_TYPE") == "wayland":',
+        '  try:',
+        '    tree = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True, stderr=subprocess.DEVNULL)',
+        '    if not re.search(r"antigravity|visual studio code|cursor|windsurf|kiro|codium", tree, re.I):',
+        '      sys.exit(0)',
+        '  except Exception:',
+        '    sys.exit(0)',
+        'x11 = ctypes.cdll.LoadLibrary("libX11.so.6")',
+        'x11.XOpenDisplay.restype = ctypes.c_void_p',
+        'x11.XDefaultRootWindow.argtypes = [ctypes.c_void_p]',
+        'x11.XDefaultRootWindow.restype = ctypes.c_ulong',
+        'x11.XDisplayWidth.argtypes = [ctypes.c_void_p, ctypes.c_int]',
+        'x11.XDisplayHeight.argtypes = [ctypes.c_void_p, ctypes.c_int]',
+        'dpy = x11.XOpenDisplay(None)',
+        'if not dpy: sys.exit(0)',
+        'root = x11.XDefaultRootWindow(dpy)',
+        'rw = max(1, x11.XDisplayWidth(dpy, 0))',
+        'rh = max(1, x11.XDisplayHeight(dpy, 0))',
+        'mons = []',
+        'try:',
+        '  out = subprocess.check_output(["xrandr", "--listmonitors"], text=True, stderr=subprocess.DEVNULL)',
+        '  for mw, mh, mx, my in re.findall(r"(\\d+)/\\d+x(\\d+)/\\d+\\+(\\d+)\\+(\\d+)", out):',
+        '    mons.append((int(mx), int(my), max(1, int(mw)), max(1, int(mh))))',
+        'except Exception:',
+        '  pass',
+        'rr, cr = ctypes.c_ulong(), ctypes.c_ulong()',
+        'rx, ry, wx, wy = ctypes.c_int(), ctypes.c_int(), ctypes.c_int(), ctypes.c_int()',
+        'mask = ctypes.c_uint()',
+        'last = None',
+        'while True:',
+        '  if x11.XQueryPointer(ctypes.c_void_p(dpy), ctypes.c_ulong(root), ctypes.byref(rr), ctypes.byref(cr), ctypes.byref(rx), ctypes.byref(ry), ctypes.byref(wx), ctypes.byref(wy), ctypes.byref(mask)):',
+        '    px, py_ = rx.value, ry.value',
+        '    bx, by, bw, bh = 0, 0, rw, rh',
+        '    for mx, my, mw, mh in mons:',
+        '      if mx <= px < mx + mw and my <= py_ < my + mh:',
+        '        bx, by, bw, bh = mx, my, mw, mh',
+        '        break',
+        '    nx = max(-1.0, min(1.0, ((px - bx) / bw - 0.12) * 2.1))',
+        '    ny = max(-1.0, min(1.0, ((py_ - by) / bh - 0.28) * 2.1))',
+        '    cur = (round(nx, 3), round(ny, 3))',
+        '    if cur != last:',
+        '      last = cur',
+        '      sys.stdout.write(f"{cur[0]},{cur[1]}\\n"); sys.stdout.flush()',
+        '  time.sleep(0.04)',
+      ].join('\n');
+      try {
+        const proc = spawn('python3', ['-c', py], { stdio: ['ignore', 'pipe', 'ignore'] });
+        this.mouseProc = proc;
+        this.mouseBuf = '';
+        proc.stdout.on('data', (chunk) => {
+          this.mouseBuf += chunk.toString('utf8');
+          const lines = this.mouseBuf.split(/\r?\n/);
+          this.mouseBuf = lines.pop() || '';
+          const latest = lines[lines.length - 1];
+          if (!latest || !this.view || !this.view.visible) return;
+          const [nxStr, nyStr] = latest.split(',');
+          const nx = Number(nxStr);
+          const ny = Number(nyStr);
+          if (Number.isFinite(nx) && Number.isFinite(ny)) {
+            this.view.webview.postMessage({ type: 'globalMouse', nx, ny });
+          }
+        });
+        proc.on('exit', () => { if (this.mouseProc === proc) this.mouseProc = null; });
+        proc.on('error', () => { if (this.mouseProc === proc) this.mouseProc = null; });
+      } catch {
+        this.mouseProc = null;
+      }
+      return;
+    }
+    if (process.platform !== 'win32') return;
     const psScript = [
       'Add-Type -AssemblyName System.Windows.Forms',
       '$last = ""',
@@ -522,7 +641,7 @@ class DevDarshanController {
   syncGlobalMouseTracker() {
     const cfg = this.getConfig();
     const shouldRun = Boolean(
-      process.platform === 'win32'
+      (process.platform === 'win32' || process.platform === 'linux')
       && cfg.globalMouseTracking
       && !cfg.reducedMotion
       && this.view
@@ -590,11 +709,20 @@ class DevDarshanController {
       this.context.globalState.update('devDarshan.diyaLit', this.diyaLit);
       this.pushState();
     } else if (msg.type === 'toggleSound') {
-      await cfg.update('soundEnabled', !cfg.get('soundEnabled', false), vscode.ConfigurationTarget.Global);
+      this.soundEnabled = !this.soundEnabled;
+      this.context.globalState.update('devDarshan.soundEnabled', this.soundEnabled);
       this.pushState();
     } else if (msg.type === 'toggleMotion') {
-      await cfg.update('reducedMotion', !cfg.get('reducedMotion', false), vscode.ConfigurationTarget.Global);
+      this.reducedMotion = !this.reducedMotion;
+      this.context.globalState.update('devDarshan.reducedMotion', this.reducedMotion);
+      this.syncGlobalMouseTracker();
       this.pushState();
+    } else if (msg.type === 'ambienceChanged') {
+      const next = String(msg.mode || 'off');
+      if (['off', 'tanpura', 'om', 'temple'].includes(next)) {
+        this.ambienceMode = next;
+        this.context.globalState.update('devDarshan.ambienceMode', next);
+      }
     } else if (msg.type === 'toggleKeepChosen') {
       this.keepChosen = !this.keepChosen;
       this.context.globalState.update('devDarshan.keepChosen', this.keepChosen);
@@ -687,6 +815,20 @@ class DevDarshanController {
     this.pushState();
   }
 
+  async chooseOffering() {
+    const deity = getDeityById(this.selectedDeityId);
+    const items = (deity.offerings || []).map((o, idx) => ({
+      label: o.name,
+      description: o.kind === 'reverent' ? 'Reverent offering' : o.kind === 'drink' ? 'Sacred drink' : 'Prasad',
+      idx,
+    }));
+    const picked = await vscode.window.showQuickPick(items, {
+      placeHolder: `Offer prasad to ${deity.name}`,
+    });
+    if (!picked || !this.view) return;
+    this.view.webview.postMessage({ type: 'triggerOffering', index: picked.idx });
+  }
+
   stepDeity(delta) {
     const list = this.getVisibleDeities();
     if (list.length === 0) return;
@@ -707,6 +849,7 @@ function activate(context) {
     activitybar: 'devDarshan.sidebarView.focus',
   };
   context.subscriptions.push(
+    ctrl.statusBar,
     vscode.window.registerWebviewViewProvider('devDarshan.explorerView', ctrl),
     vscode.window.registerWebviewViewProvider('devDarshan.scmView', ctrl),
     vscode.window.registerWebviewViewProvider('devDarshan.panelView', ctrl),
@@ -735,6 +878,17 @@ function activate(context) {
     vscode.commands.registerCommand('devDarshan.offerPrasad', () => {
       if (ctrl.view) ctrl.view.webview.postMessage({ type: 'triggerPrimaryOffering' });
     }),
+    vscode.commands.registerCommand('devDarshan.chooseOffering', () => ctrl.chooseOffering()),
+    vscode.commands.registerCommand('devDarshan.doAarti', () => {
+      ctrl.diyaLit = true;
+      context.globalState.update('devDarshan.diyaLit', true);
+      ctrl.pushState();
+      if (ctrl.view) ctrl.view.webview.postMessage({ type: 'doAarti' });
+      else ctrl.triggerWindowBlessingGlow(ctrl.selectedDeityId);
+    }),
+    vscode.commands.registerCommand('devDarshan.cycleAmbience', () => {
+      if (ctrl.view) ctrl.view.webview.postMessage({ type: 'cycleAmbience' });
+    }),
     vscode.commands.registerCommand('devDarshan.selectDeity', () => ctrl.pickDeity()),
     vscode.commands.registerCommand('devDarshan.toggleFavorite', () => {
       const id = getDeityById(ctrl.selectedDeityId).id;
@@ -748,20 +902,27 @@ function activate(context) {
     vscode.commands.registerCommand('devDarshan.prevDeity', () => ctrl.stepDeity(-1)),
     vscode.commands.registerCommand('devDarshan.nextDeity', () => ctrl.stepDeity(1)),
     vscode.commands.registerCommand('devDarshan.previewFestival', () => ctrl.pickFestivalPreview()),
-    vscode.commands.registerCommand('devDarshan.toggleSound', async () => {
-      const cfg = vscode.workspace.getConfiguration('devDarshan');
-      await cfg.update('soundEnabled', !cfg.get('soundEnabled', false), vscode.ConfigurationTarget.Global);
+    vscode.commands.registerCommand('devDarshan.toggleSound', () => {
+      ctrl.soundEnabled = !ctrl.soundEnabled;
+      context.globalState.update('devDarshan.soundEnabled', ctrl.soundEnabled);
+      vscode.window.setStatusBarMessage(`Dev Darshan sound: ${ctrl.soundEnabled ? 'On' : 'Muted'}`, 2500);
       ctrl.pushState();
     }),
-    vscode.commands.registerCommand('devDarshan.toggleMotion', async () => {
-      const cfg = vscode.workspace.getConfiguration('devDarshan');
-      await cfg.update('reducedMotion', !cfg.get('reducedMotion', false), vscode.ConfigurationTarget.Global);
+    vscode.commands.registerCommand('devDarshan.toggleMotion', () => {
+      ctrl.reducedMotion = !ctrl.reducedMotion;
+      context.globalState.update('devDarshan.reducedMotion', ctrl.reducedMotion);
+      ctrl.syncGlobalMouseTracker();
+      vscode.window.setStatusBarMessage(`Dev Darshan motion: ${ctrl.reducedMotion ? 'Calm' : 'On'}`, 2500);
       ctrl.pushState();
     }),
     vscode.commands.registerCommand('devDarshan.giveAashirvad', () => ctrl.triggerWindowBlessingGlow(ctrl.selectedDeityId)),
     vscode.window.onDidChangeWindowState(() => ctrl.syncGlobalMouseTracker()),
     vscode.window.onDidChangeActiveTextEditor(() => ctrl.postEditorEvent('editorChanged')),
     vscode.window.onDidChangeTextEditorSelection((e) => ctrl.postCursorTrack(e)),
+    vscode.window.onDidChangeTextEditorVisibleRanges((e) => {
+      if (!e || !e.textEditor || !e.visibleRanges || !e.visibleRanges[0]) return;
+      ctrl.postCursorTrack({ textEditor: e.textEditor, selections: [{ active: e.visibleRanges[0].start }] });
+    }),
     vscode.workspace.onDidSaveTextDocument(() => ctrl.postEditorEvent('fileSaved')),
     vscode.debug.onDidTerminateDebugSession(() => ctrl.postEditorEvent('editorChanged')),
     vscode.tasks.onDidEndTaskProcess((e) => {
@@ -773,6 +934,14 @@ function activate(context) {
       }
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('devDarshan.soundEnabled')) {
+        ctrl.soundEnabled = vscode.workspace.getConfiguration('devDarshan').get('soundEnabled', false);
+        ctrl.context.globalState.update('devDarshan.soundEnabled', ctrl.soundEnabled);
+      }
+      if (e.affectsConfiguration('devDarshan.reducedMotion')) {
+        ctrl.reducedMotion = vscode.workspace.getConfiguration('devDarshan').get('reducedMotion', false);
+        ctrl.context.globalState.update('devDarshan.reducedMotion', ctrl.reducedMotion);
+      }
       if (e.affectsConfiguration('devDarshan.customMediaFolder')) ctrl.renderHtml();
       else if (e.affectsConfiguration('devDarshan')) {
         ctrl.syncGlobalMouseTracker();

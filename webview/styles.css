@@ -236,6 +236,17 @@ html, body {
   0%, 100% { transform: scale(1) rotate(-2deg); filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.9)); }
   50% { transform: scale(1.1, 1.16) rotate(2deg); filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.95)); }
 }
+.dc-aarti-orbit {
+  animation: dcAartiOrbit 0.8s ease-in-out 3;
+  z-index: 14 !important;
+}
+@keyframes dcAartiOrbit {
+  0%   { transform: translateZ(56px) translate(0px, 0px) scale(1.15); }
+  25%  { transform: translateZ(56px) translate(-2px, -68px) scale(1.22); }
+  50%  { transform: translateZ(56px) translate(88px, -118px) scale(1.18); }
+  75%  { transform: translateZ(56px) translate(148px, -64px) scale(1.22); }
+  100% { transform: translateZ(56px) translate(0px, 0px) scale(1.15); }
+}
 
 .dc-blessing { position: relative; z-index: 3; min-height: 18px; font-size: 10.5px; line-height: 1.35; text-align: center; font-style: italic; opacity: 0.94; padding: 0 4px; }
 

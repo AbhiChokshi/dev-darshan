@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0
+- **Cross-Platform Global Eye Tracking (Linux GNOME Wayland D-Bus + X11/XWayland + Windows):** Added Linux D-Bus pointer auto-detect (`io.github.abofficial.DevDioramaPointer.GetPointer`) and X11/XWayland `XQueryPointer` fallback alongside Windows `FromPoint`, plus editor scroll gaze hooks.
+- **Offline Sacred Soundscape (`webview/audio.js`):** Added 4 serene procedural modes (`Off`, `Tanpura`, `Om Hum`, `Temple` with distant bell) plus resonant brass **Ghanti** and mellow **Shankh** conch swell.
+- **3-Circle Aarti Ritual & Offering Chooser:** Added `Perform Aarti` (clockwise lit-diya orbit + aura + editor glow) and `Choose Specific Prasad…` QuickPick to offer any of the deity's 3 traditional offerings.
+- **Quiet Daily Streak Status Bar Chip & Zero `settings.json` Churn:** Added `devDarshan.showStatusBar` chip and persisted `soundEnabled`/`reducedMotion` toggles cleanly in `context.globalState`.
+- **Updated `README.md`:** Refreshed documentation from `v0.8.3` to `v0.11.0`.
+
 ## 0.10.0
 - Added `devDarshan.position` setting + **`Move Position…`** QuickPick command so users can place Dev Darshan in **Explorer** *(default)*, **Source Control**, **Bottom Panel (Terminal area)**, or **Dedicated Activity Bar Tab**.
 

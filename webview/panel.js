@@ -31,6 +31,10 @@
 
   function playGhanti() {
     if (!state || !state.soundEnabled) return;
+    if (window.MandirAudio && window.MandirAudio.playGhanti) {
+      window.MandirAudio.playGhanti(true);
+      return;
+    }
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -50,6 +54,39 @@
         osc.stop(now + 1.7);
       });
     } catch {}
+  }
+
+  function playShankh() {
+    if (!state || !state.soundEnabled) return;
+    if (window.MandirAudio && window.MandirAudio.playShankh) {
+      window.MandirAudio.playShankh(true);
+    }
+  }
+
+  async function runAartiSequence() {
+    if (animBusy || !state) return;
+    const d = currentDeity();
+    if (!d) return;
+    animBusy = true;
+    const diya = $('dcDiyaCorner');
+    const aura = $('dcAuraBurst');
+    const blessing = $('dcBlessing');
+    if (aura) aura.classList.add('show');
+    if (blessing) blessing.textContent = `Aarti for ${d.name}...`;
+    spawnPetalsAndSparkles();
+    playGhanti();
+    playShankh();
+    if (diya && !isReducedMotion()) {
+      diya.classList.remove('dc-aarti-orbit');
+      void diya.offsetWidth;
+      diya.classList.add('dc-aarti-orbit');
+    }
+    await wait(2400);
+    if (diya) diya.classList.remove('dc-aarti-orbit');
+    if (aura) aura.classList.remove('show');
+    if (blessing) blessing.textContent = d.blessing;
+    vscode.postMessage({ type: 'aashirvadGlow', id: d.id });
+    animBusy = false;
   }
 
   function currentDeity() {
@@ -625,6 +662,21 @@
     } else if (ev.data.type === 'triggerPrimaryOffering') {
       const d = currentDeity();
       if (d && d.offerings[0]) runOfferingSequence(d, d.offerings[0]);
+    } else if (ev.data.type === 'triggerOffering') {
+      const d = currentDeity();
+      const idx = Number(ev.data.index) || 0;
+      const off = d && (d.offerings[idx] || d.offerings[0]);
+      if (d && off) runOfferingSequence(d, off);
+    } else if (ev.data.type === 'doAarti') {
+      runAartiSequence();
+    } else if (ev.data.type === 'cycleAmbience') {
+      if (window.MandirAudio) {
+        const next = window.MandirAudio.cycle();
+        vscode.postMessage({ type: 'ambienceChanged', mode: next });
+        const labels = { off: 'Soundscape off', tanpura: 'Tanpura drone', om: 'Om hum (136.1 Hz)', temple: 'Temple ambience' };
+        const el = $('dcBlessing');
+        if (el) el.textContent = labels[next] || next;
+      }
     } else if (ev.data.type === 'editorEvent') {
       if (scene3d && viewVisible && !isReducedMotion()) scene3d.reactEditorEvent(ev.data.kind);
     } else if (ev.data.type === 'globalMouse') {
