@@ -2,7 +2,7 @@
   "name": "dev-darshan",
   "displayName": "Dev Darshan — Sanatan Mandir",
   "description": "A serene, respectful, offline-first Sanatan Mandir inside your IDE with sculpted Three.js 3D mudras, live eye tracking (Windows, Linux X11 & GNOME Wayland), 3-circle Aarti ritual, offering chooser, sacred Tanpura/Om/Temple soundscape, daily streak chip, 2026–2035 festival auto-switch, and golden editor-wide blessing glow.",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "publisher": "abofficial",
   "icon": "media/icon.png",
   "galleryBanner": {

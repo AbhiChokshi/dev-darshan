@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.1
+- **Sharp HD Portrait Fix (`webview/scene3d.js`):** Fixed blurry/hazy rendering caused by double tone-mapping & double sRGB encoding (`#include <tonemapping_fragment>` / `<colorspace_fragment>` inside `RELIEF_FRAG` combined with `OutputPass`), aggressive parallax UV warp (`0.058 → 0.016`), high Z-relief (`0.34 → 0.12`), mipmap softening, and under-sized HiDPI composer target.
+
 ## 0.11.0
 - **Cross-Platform Global Eye Tracking (Linux GNOME Wayland D-Bus + X11/XWayland + Windows):** Added Linux D-Bus pointer auto-detect (`io.github.abofficial.DevDioramaPointer.GetPointer`) and X11/XWayland `XQueryPointer` fallback alongside Windows `FromPoint`, plus editor scroll gaze hooks.
 - **Offline Sacred Soundscape (`webview/audio.js`):** Added 4 serene procedural modes (`Off`, `Tanpura`, `Om Hum`, `Temple` with distant bell) plus resonant brass **Ghanti** and mellow **Shankh** conch swell.

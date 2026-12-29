@@ -386,39 +386,37 @@ const RELIEF_FRAG = /* glsl */ `
   void main() {
     vec2 uv = vUv;
     float d = uHasDepth > 0.5 ? texture2D(uDepthMap, uv).r : 0.5;
-    // Depth-aware parallax UV warp (typing cursor -> global IDE mouse -> gentle random)
-    vec2 shift = (d - 0.35) * uGaze * 0.058;
+    // Gentle, crisp depth-aware parallax UV warp (zero face distortion even at full screen gaze!)
+    vec2 shift = (d - 0.35) * uGaze * 0.016;
     vec2 suv = clamp(uv - shift, 0.004, 0.996);
     vec4 tex = texture2D(uColorMap, suv);
     vec3 col = tex.rgb;
 
-    // Finite-difference surface normals from depth map for living flickering diya rim light
+    // Subtle finite-difference surface normals from depth map for gentle diya rim warmth
     if (uHasDepth > 0.5) {
       vec2 eps = vec2(1.0 / 320.0, 1.0 / 240.0);
       float dx = texture2D(uDepthMap, clamp(suv + vec2(eps.x, 0.0), 0.0, 1.0)).r
                - texture2D(uDepthMap, clamp(suv - vec2(eps.x, 0.0), 0.0, 1.0)).r;
       float dy = texture2D(uDepthMap, clamp(suv + vec2(0.0, eps.y), 0.0, 1.0)).r
                - texture2D(uDepthMap, clamp(suv - vec2(0.0, eps.y), 0.0, 1.0)).r;
-      vec3 N = normalize(vec3(-dx * 4.2, -dy * 4.2, 1.0));
-      vec3 diyaDir = normalize(vec3(-0.78 + sin(uTime * 3.1) * 0.04, -0.58 + cos(uTime * 4.2) * 0.03, 0.72));
+      vec3 N = normalize(vec3(-dx * 2.4, -dy * 2.4, 1.0));
+      vec3 diyaDir = normalize(vec3(-0.78 + sin(uTime * 3.1) * 0.03, -0.58 + cos(uTime * 4.2) * 0.02, 0.72));
       float ndl = max(dot(N, diyaDir), 0.0);
-      vec3 warmLight = vec3(1.0, 0.66, 0.24) * ndl * uDiya * 0.26 * (0.3 + 0.7 * d);
-      // Soft metallic shimmer on bright gold crowns/jewelry
+      vec3 warmLight = vec3(1.0, 0.66, 0.24) * ndl * uDiya * 0.08 * (0.3 + 0.7 * d);
       float lum = dot(col, vec3(0.299, 0.587, 0.114));
-      float spec = pow(max(dot(reflect(-diyaDir, N), vec3(0.0, 0.0, 1.0)), 0.0), 14.0);
-      col += warmLight + vec3(1.0, 0.84, 0.44) * spec * smoothstep(0.45, 0.9, lum) * uDiya * 0.22;
+      float spec = pow(max(dot(reflect(-diyaDir, N), vec3(0.0, 0.0, 1.0)), 0.0), 18.0);
+      col += warmLight + vec3(1.0, 0.84, 0.44) * spec * smoothstep(0.55, 0.92, lum) * uDiya * 0.10;
     }
 
-    // Upward golden aashirvad light sweep during blessing/offering (never washes out artwork!)
+    // Soft golden aashirvad light sweep only during blessing/offering (never washes out image!)
     float sweepY = fract(uTime * 0.42);
     float haloCenter = length((uv - vec2(0.5, 0.60)) * vec2(1.0, 1.2));
-    float haloGlow = exp(-haloCenter * haloCenter * 5.2) * (0.04 + 0.18 * uBless);
-    float waveBand = exp(-pow((uv.y - sweepY) * 6.0, 2.0)) * uBless * 0.14 * d;
+    float haloGlow = exp(-haloCenter * haloCenter * 5.2) * (0.14 * uBless);
+    float waveBand = exp(-pow((uv.y - sweepY) * 6.0, 2.0)) * uBless * 0.12 * d;
     col += vec3(1.0, 0.82, 0.36) * (haloGlow + waveBand);
 
+    // Output LINEAR color — OutputPass handles tone mapping + sRGB encoding ONCE (prevents hazy double-gamma!).
     gl_FragColor = vec4(col, 1.0);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
   }
 `;
 
@@ -504,7 +502,7 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(dpr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.94;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -530,16 +528,16 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
 
   const initW = Math.max(120, Math.floor(container.clientWidth || 240));
   const initH = Math.max(90, Math.floor(container.clientHeight || initW * 0.75));
-  const composerTarget = new THREE.WebGLRenderTarget(initW, initH, {
+  const composerTarget = new THREE.WebGLRenderTarget(Math.max(1, Math.round(initW * dpr)), Math.max(1, Math.round(initH * dpr)), {
     type: THREE.HalfFloatType,
-    samples: renderer.capabilities.isWebGL2 ? 2 : 0,
+    samples: renderer.capabilities.isWebGL2 ? 4 : 0,
   });
   const composer = new EffectComposer(renderer, composerTarget);
   composer.setPixelRatio(dpr);
   composer.setSize(initW, initH);
   composer.addPass(new RenderPass(scene, camera));
-  // Subtle selective bloom only on diya flame, golden ring, and sparkles — portrait stays razor-sharp!
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(initW, initH), 0.14, 0.32, 1.40);
+  // Ultra-subtle selective bloom strictly on emissive diya flame, blessing ring & sparkles — portrait stays razor-sharp!
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(initW * dpr, initH * dpr), 0.06, 0.18, 1.65);
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
 
@@ -633,8 +631,12 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
     const h = Math.max(90, Math.floor(container.clientHeight || w * 0.75));
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    const curDpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(curDpr);
     renderer.setSize(w, h, false);
+    composer.setPixelRatio(curDpr);
     composer.setSize(w, h);
+    bloomPass.resolution.set(Math.max(1, Math.round(w * curDpr)), Math.max(1, Math.round(h * curDpr)));
   }
   const resizeObs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
   if (resizeObs) resizeObs.observe(container);
@@ -705,7 +707,10 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
     texLoader.load(uri, (colorTex) => {
       if (token !== loadToken || disposed) { colorTex.dispose(); return; }
       colorTex.colorSpace = THREE.SRGBColorSpace;
-      colorTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+      colorTex.minFilter = THREE.LinearFilter;
+      colorTex.magFilter = THREE.LinearFilter;
+      colorTex.generateMipmaps = false;
+      colorTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
       colorTex.needsUpdate = true;
 
       const buildMesh = (depthTex) => {
@@ -739,7 +744,7 @@ export function createDeityScene3D(container, options = {}, callbacks = {}) {
             uGaze: { value: new THREE.Vector2(0, 0) },
             uTime: { value: 0 },
             uMotion: { value: reducedMotion ? 0.0 : 1.0 },
-            uDepthScale: { value: 0.34 },
+            uDepthScale: { value: 0.12 },
             uDiya: { value: diyaLit ? 1.0 : 0.0 },
             uBless: { value: 0.0 },
           },
