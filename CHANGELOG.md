@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.13.1
+- **GitHub Sponsors Integration:** Wired live [GitHub Sponsors](https://github.com/sponsors/AbhiChokshi) across `package.json`, `.github/FUNDING.yml`, top & bottom `README.md` badges, and a quiet `Dev Darshan: Support on GitHub Sponsors` entry at the bottom of the `...` overflow menu / Command Palette (zero popups).
+
 ## 0.13.0
 - **Authentic Sacred Artwork for All 35 Offering Icons (`webview/svgArt.js` + `media/offerings/`):** Replaced all 8 identical generic cream-circle fallbacks (`Tulsi Mala`, `Sindoor`, `Batasha`, `Chandan`, `Chunri`, `Mishri`, `Sweet Pongal/Rice`, `Vel`) and upgraded `Hibiscus`, `Rose`, `Marigold`, `Barfi`, `Bilva`, `Tulsi`, `Lotus`, `Halwa`, `Modak`, `Laddu`, `Makhan`, `Kheer`, `Panchamrit`, and `Morpankh` with detailed traditional illustrations.
 - **Delicate Always-On Marigold & Mango-Leaf Toran:** Added a thin, respectful SVG *toran* with hanging side flower strands & tiny brass bells framing the outer edge of the razor-sharp portrait (never covering the deity's face).

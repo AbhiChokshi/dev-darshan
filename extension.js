@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { CATEGORIES, DEITIES, ACTIVE_DEITIES, getDeityById } = require('./data/deities');
 const { FESTIVALS, getDatePartsInTz, resolveActiveFestival } = require('./data/festivals');
+const SPONSOR_URL = 'https://github.com/sponsors/AbhiChokshi';
 
 const CUSTOM_EXTS = ['.webp', '.png', '.jpg', '.jpeg'];
 const LAYER_NAMES = ['base', 'head', 'eyes-open', 'eyes-wink', 'pupils', 'arm-offer', 'vahan'];
@@ -924,6 +925,7 @@ function activate(context) {
       if (ctrl.view) ctrl.view.webview.postMessage({ type: 'triggerAashirvad' });
       ctrl.triggerWindowBlessingGlow(ctrl.selectedDeityId);
     }),
+    vscode.commands.registerCommand('devDarshan.sponsor', () => vscode.env.openExternal(vscode.Uri.parse(SPONSOR_URL))),
     vscode.window.onDidChangeWindowState(() => ctrl.syncGlobalMouseTracker()),
     vscode.window.onDidChangeActiveTextEditor(() => ctrl.postEditorEvent('editorChanged')),
     vscode.window.onDidChangeTextEditorSelection((e) => ctrl.postCursorTrack(e)),

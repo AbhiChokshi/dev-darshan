@@ -2,7 +2,7 @@
   "name": "dev-darshan",
   "displayName": "Dev Darshan — Sanatan Mandir",
   "description": "A serene, respectful, offline-first Sanatan Mandir inside your IDE with sculpted Three.js 3D mudras, live eye tracking (Windows, Linux X11 & GNOME Wayland), 3-circle Aarti ritual, offering chooser, sacred Tanpura/Om/Temple soundscape, daily streak chip, 2026–2035 festival auto-switch, and golden editor-wide blessing glow.",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "publisher": "abofficial",
   "icon": "media/icon.png",
   "galleryBanner": {
@@ -107,7 +107,8 @@
       { "command": "devDarshan.previewFestival", "title": "Preview Festival Theme", "category": "Dev Darshan", "icon": "$(calendar)" },
       { "command": "devDarshan.cycleAmbience", "title": "Cycle Soundscape (Tanpura / Om / Temple)", "category": "Dev Darshan", "icon": "$(music)" },
       { "command": "devDarshan.toggleSound", "title": "Toggle Ghanti & Shankh", "category": "Dev Darshan", "icon": "$(unmute)" },
-      { "command": "devDarshan.toggleMotion", "title": "Toggle Motion", "category": "Dev Darshan", "icon": "$(play-circle)" }
+      { "command": "devDarshan.toggleMotion", "title": "Toggle Motion", "category": "Dev Darshan", "icon": "$(play-circle)" },
+      { "command": "devDarshan.sponsor", "title": "Support on GitHub Sponsors", "category": "Dev Darshan", "icon": "$(heart)" }
     ],
     "menus": {
       "view/title": [
@@ -124,7 +125,8 @@
         { "command": "devDarshan.nextDeity", "when": "view == devDarshan.explorerView || view == devDarshan.scmView || view == devDarshan.panelView || view == devDarshan.sidebarView", "group": "1_actions@6" },
         { "command": "devDarshan.previewFestival", "when": "view == devDarshan.explorerView || view == devDarshan.scmView || view == devDarshan.panelView || view == devDarshan.sidebarView", "group": "1_actions@7" },
         { "command": "devDarshan.toggleSound", "when": "view == devDarshan.explorerView || view == devDarshan.scmView || view == devDarshan.panelView || view == devDarshan.sidebarView", "group": "1_actions@8" },
-        { "command": "devDarshan.toggleMotion", "when": "view == devDarshan.explorerView || view == devDarshan.scmView || view == devDarshan.panelView || view == devDarshan.sidebarView", "group": "1_actions@9" }
+        { "command": "devDarshan.toggleMotion", "when": "view == devDarshan.explorerView || view == devDarshan.scmView || view == devDarshan.panelView || view == devDarshan.sidebarView", "group": "1_actions@9" },
+        { "command": "devDarshan.sponsor", "when": "view == devDarshan.explorerView || view == devDarshan.scmView || view == devDarshan.panelView || view == devDarshan.sidebarView", "group": "2_support@1" }
       ]
     },
     "configuration": {
