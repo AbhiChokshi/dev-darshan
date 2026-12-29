@@ -71,26 +71,29 @@
     const diya = $('dcDiyaCorner');
     const aura = $('dcAuraBurst');
     const blessing = $('dcBlessing');
-    if (blessing) blessing.textContent = `Performing Aarti for ${d.name}...`;
-    spawnPetalsAndSparkles();
-    playGhanti();
-    playShankh();
-    if (scene3d && $('dcPortrait').dataset.mode === 'webgl' && typeof scene3d.playAarti === 'function') {
-      await scene3d.playAarti();
-    } else {
-      if (aura) aura.classList.add('show');
-      if (diya && !isReducedMotion()) {
-        diya.classList.remove('dc-aarti-orbit');
-        void diya.offsetWidth;
-        diya.classList.add('dc-aarti-orbit');
+    try {
+      if (blessing) blessing.textContent = `Performing Aarti for ${d.name}...`;
+      spawnPetalsAndSparkles();
+      playGhanti();
+      playShankh();
+      if (scene3d && $('dcPortrait').dataset.mode === 'webgl' && typeof scene3d.playAarti === 'function') {
+        await scene3d.playAarti();
+      } else {
+        if (aura) aura.classList.add('show');
+        if (diya && !isReducedMotion()) {
+          diya.classList.remove('dc-aarti-orbit');
+          void diya.offsetWidth;
+          diya.classList.add('dc-aarti-orbit');
+        }
+        await wait(2400);
+        if (diya) diya.classList.remove('dc-aarti-orbit');
+        if (aura) aura.classList.remove('show');
       }
-      await wait(2400);
-      if (diya) diya.classList.remove('dc-aarti-orbit');
-      if (aura) aura.classList.remove('show');
+      if (blessing) blessing.textContent = d.blessing;
+      vscode.postMessage({ type: 'aashirvadGlow', id: d.id });
+    } finally {
+      animBusy = false;
     }
-    if (blessing) blessing.textContent = d.blessing;
-    vscode.postMessage({ type: 'aashirvadGlow', id: d.id });
-    animBusy = false;
   }
 
   function currentDeity() {
@@ -189,19 +192,20 @@
 
   function ensureStage3D(deity) {
     if (!deity) return;
-    if (isReducedMotion() || webglFailed) {
+    const glbUri = (state.media && state.media.glbs && state.media.glbs[deity.id]) || '';
+    // Use razor-sharp native retina <img> + live CSS 3D perspective rig for portrait plates (zero WebGL bloom/MSAA blur).
+    // Mount real-time Three.js WebGL stage strictly when a sculpted .glb 3D mesh is present.
+    if (!glbUri || isReducedMotion() || webglFailed) {
       disposeStage3D();
       render2DFallbackPortrait(deity);
       return;
     }
+    const plateUri = (state.media && state.media.plates && state.media.plates[deity.id]) || '';
+    const depthUri = (state.media && state.media.depths && state.media.depths[deity.id]) || '';
     if (!viewVisible) {
       if (scene3d) scene3d.pause();
       return;
     }
-
-    const glbUri = (state.media && state.media.glbs && state.media.glbs[deity.id]) || '';
-    const plateUri = (state.media && state.media.plates && state.media.plates[deity.id]) || '';
-    const depthUri = (state.media && state.media.depths && state.media.depths[deity.id]) || '';
     const nextKey = `${deity.id}|${glbUri}|${plateUri}|${depthUri}`;
 
     if (scene3d) {
@@ -447,91 +451,98 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, isReducedMotion() ? Math.min(250, ms) : ms));
 
   async function runOfferingSequence(deity, offering) {
-    if (animBusy) return;
+    if (animBusy || !deity || !offering) return;
     animBusy = true;
     const blessing = $('dcBlessing');
     const vahan = $('dcVahanBadge');
-
-    if (scene3d && $('dcPortrait').dataset.mode === 'webgl') {
-      blessing.textContent = `${offering.name} rises gently onto the brass thali...`;
-      spawnPetalsAndSparkles();
-      playGhanti();
-      activePendingDeity = { deity, offeringName: offering.name };
-      vahan.classList.add('dc-vahan-hop');
-      setTimeout(() => vahan.classList.remove('dc-vahan-hop'), 600);
-      const completed = await scene3d.playOffering(offering);
-      if (!completed) activePendingDeity = null;
-      animBusy = false;
-      return;
-    }
-
-    // 2D / Calm Mode Fallback Sequence (strictly respects MATA_GRACE / SERENE_BLESSING zero-wink guard!)
     const portrait = $('dcPortrait');
-    const isRaster = portrait.dataset.raster === '1';
-    const playful = isPlayful(deity);
     const fly = $('dcFlyingOffering');
     const aura = $('dcAuraBurst');
 
-    fly.textContent = '';
-    fly.appendChild(renderOfferingVisual(offering));
-    fly.style.opacity = '1';
-    aura.classList.add('show');
-    spawnPetalsAndSparkles();
-    playGhanti();
-    if (!isReducedMotion() && fly.animate) {
-      fly.animate(
-        [
-          { transform: 'translate(-50%, 28px) translateZ(10px) scale(0.72)', opacity: 0.15 },
-          { transform: 'translate(-50%, -6px) translateZ(56px) scale(1.12)', opacity: 1 },
-          { transform: 'translate(-50%, 0px) translateZ(48px) scale(1)', opacity: 1 },
-        ],
-        { duration: 600, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
-      );
+    try {
+      if (scene3d && portrait.dataset.mode === 'webgl') {
+        if (blessing) blessing.textContent = `${offering.name} rises gently onto the brass thali...`;
+        spawnPetalsAndSparkles();
+        playGhanti();
+        activePendingDeity = { deity, offeringName: offering.name };
+        if (vahan) {
+          vahan.classList.add('dc-vahan-hop');
+          setTimeout(() => vahan.classList.remove('dc-vahan-hop'), 600);
+        }
+        const completed = await scene3d.playOffering(offering);
+        if (!completed) activePendingDeity = null;
+        return;
+      }
+
+      // Razor-sharp portrait / Calm Mode sequence (strictly respects MATA_GRACE / SERENE_BLESSING zero-wink guard!)
+      const isRaster = portrait.dataset.raster === '1';
+      const playful = isPlayful(deity);
+
+      if (fly) {
+        fly.textContent = '';
+        fly.appendChild(renderOfferingVisual(offering));
+        fly.style.opacity = '1';
+      }
+      if (aura) aura.classList.add('show');
+      spawnPetalsAndSparkles();
+      playGhanti();
+      if (!isReducedMotion() && fly && fly.animate) {
+        fly.animate(
+          [
+            { transform: 'translate(-50%, 28px) translateZ(10px) scale(0.72)', opacity: 0.15 },
+            { transform: 'translate(-50%, -6px) translateZ(56px) scale(1.12)', opacity: 1 },
+            { transform: 'translate(-50%, 0px) translateZ(48px) scale(1)', opacity: 1 },
+          ],
+          { duration: 600, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
+        );
+      }
+      if (blessing) blessing.textContent = `${offering.name} rises gently onto the brass thali...`;
+      await wait(650);
+
+      if (playful) {
+        portrait.classList.add(isRaster ? 'dc-glance-left-3d' : 'dc-glance-left');
+        await wait(440);
+        portrait.classList.remove('dc-glance-left', 'dc-glance-left-3d');
+        await wait(160);
+        portrait.classList.add(isRaster ? 'dc-glance-right-3d' : 'dc-glance-right');
+        await wait(440);
+        portrait.classList.remove('dc-glance-right', 'dc-glance-right-3d');
+        portrait.classList.add(isRaster ? 'dc-wink-3d' : 'dc-wink');
+        await wait(560);
+      } else {
+        await wait(700);
+      }
+
+      portrait.classList.add(isRaster ? 'dc-accept-3d' : (offering.kind === 'reverent' || !playful) ? 'dc-reverent-accept' : 'dc-happy-accept');
+      if (vahan) vahan.classList.add('dc-vahan-hop');
+      if (!isReducedMotion() && fly && fly.animate) {
+        fly.animate(
+          offering.kind === 'reverent'
+            ? [
+                { transform: 'translate(-50%, 0px) translateZ(48px) scale(1)', opacity: 1 },
+                { transform: 'translate(-50%, -28px) translateZ(58px) scale(1.18)', opacity: 0 },
+              ]
+            : [
+                { transform: 'translate(-50%, 0px) translateZ(48px) scale(1)', opacity: 1 },
+                { transform: 'translate(-50%, -44px) translateZ(34px) scale(0.55)', opacity: 0 },
+              ],
+          { duration: 720, easing: 'ease-in-out', fill: 'forwards' },
+        );
+      }
+      await wait(780);
+
+      if (blessing) blessing.textContent = deity.blessing;
+      vscode.postMessage({ type: 'offerPrasad', id: deity.id, offering: offering.name });
+      vscode.postMessage({ type: 'aashirvadGlow', id: deity.id });
+
+      await wait(480);
+    } finally {
+      portrait.classList.remove('dc-wink', 'dc-wink-3d', 'dc-accept-3d', 'dc-happy-accept', 'dc-reverent-accept');
+      if (vahan) vahan.classList.remove('dc-vahan-hop');
+      if (aura) aura.classList.remove('show');
+      if (fly) fly.style.opacity = '0';
+      animBusy = false;
     }
-    blessing.textContent = `${offering.name} rises gently onto the brass thali...`;
-    await wait(650);
-
-    if (playful) {
-      portrait.classList.add(isRaster ? 'dc-glance-left-3d' : 'dc-glance-left');
-      await wait(440);
-      portrait.classList.remove('dc-glance-left', 'dc-glance-left-3d');
-      await wait(160);
-      portrait.classList.add(isRaster ? 'dc-glance-right-3d' : 'dc-glance-right');
-      await wait(440);
-      portrait.classList.remove('dc-glance-right', 'dc-glance-right-3d');
-      portrait.classList.add(isRaster ? 'dc-wink-3d' : 'dc-wink');
-      await wait(560);
-    } else {
-      await wait(700);
-    }
-
-    portrait.classList.add(isRaster ? 'dc-accept-3d' : (offering.kind === 'reverent' || !playful) ? 'dc-reverent-accept' : 'dc-happy-accept');
-    vahan.classList.add('dc-vahan-hop');
-    if (!isReducedMotion() && fly.animate) {
-      fly.animate(
-        offering.kind === 'reverent'
-          ? [
-              { transform: 'translate(-50%, 0px) translateZ(48px) scale(1)', opacity: 1 },
-              { transform: 'translate(-50%, -28px) translateZ(58px) scale(1.18)', opacity: 0 },
-            ]
-          : [
-              { transform: 'translate(-50%, 0px) translateZ(48px) scale(1)', opacity: 1 },
-              { transform: 'translate(-50%, -44px) translateZ(34px) scale(0.55)', opacity: 0 },
-            ],
-        { duration: 720, easing: 'ease-in-out', fill: 'forwards' },
-      );
-    }
-    await wait(780);
-
-    blessing.textContent = deity.blessing;
-    vscode.postMessage({ type: 'offerPrasad', id: deity.id, offering: offering.name });
-
-    await wait(480);
-    portrait.classList.remove('dc-wink', 'dc-wink-3d', 'dc-accept-3d', 'dc-happy-accept', 'dc-reverent-accept');
-    vahan.classList.remove('dc-vahan-hop');
-    aura.classList.remove('show');
-    fly.style.opacity = '0';
-    animBusy = false;
   }
 
   // Eye & head gaze priority: mouse pointer (< 2.5s) -> active typing cursor (< 3.5s) -> gentle random idle gaze!
@@ -555,18 +566,27 @@
     rig.style.setProperty('--tilt-y', '0deg');
     rig.style.setProperty('--tilt-x', '0deg');
   });
-  // Priority: active file typing cursor (< 1.8s) -> global IDE mouse (< 3.0s) -> gentle random idle gaze!
+  function applyRigTilt(nx, ny) {
+    if (!rig || isReducedMotion()) return;
+    rig.style.setProperty('--tilt-y', `${(nx * 7.5).toFixed(2)}deg`);
+    rig.style.setProperty('--tilt-x', `${(-ny * 5.5).toFixed(2)}deg`);
+  }
+  // Priority: active file typing cursor (< 1.8s) -> global IDE mouse (< 3.0s) -> gentle center return!
   setInterval(() => {
-    if (!scene3d || !viewVisible || isReducedMotion()) return;
+    if (!viewVisible || isReducedMotion()) return;
     const now = Date.now();
+    const isWebgl = scene3d && $('dcPortrait').dataset.mode === 'webgl';
     if (now - lastCursorMs < 1800) {
-      scene3d.setGazeTarget(cursorGaze.x, cursorGaze.y, 'cursor');
+      if (isWebgl) scene3d.setGazeTarget(cursorGaze.x, cursorGaze.y, 'cursor');
+      else applyRigTilt(cursorGaze.x, cursorGaze.y);
     } else if (now - lastPointerMs < 3000) {
-      scene3d.setGazeTarget(pointerGaze.x, pointerGaze.y, 'mouse');
+      if (isWebgl) scene3d.setGazeTarget(pointerGaze.x, pointerGaze.y, 'mouse');
+      else applyRigTilt(pointerGaze.x, pointerGaze.y);
     } else {
-      scene3d.setGazeTarget(0, 0, 'random');
+      if (isWebgl) scene3d.setGazeTarget(0, 0, 'random');
+      else applyRigTilt(0, 0);
     }
-  }, 200);
+  }, 160);
   stage.addEventListener('click', (ev) => {
     if (ev.target && ev.target.closest && ev.target.closest('#dcDiyaCorner')) return;
     const d = currentDeity();
@@ -697,14 +717,16 @@
     } else if (ev.data.type === 'globalMouse') {
       pointerGaze = { x: Number(ev.data.nx) || 0, y: Number(ev.data.ny) || 0 };
       lastPointerMs = Date.now();
-      if (scene3d && viewVisible && !isReducedMotion() && Date.now() - lastCursorMs >= 1800) {
-        scene3d.setGazeTarget(pointerGaze.x, pointerGaze.y, 'mouse');
+      if (viewVisible && !isReducedMotion() && Date.now() - lastCursorMs >= 1800) {
+        if (scene3d && $('dcPortrait').dataset.mode === 'webgl') scene3d.setGazeTarget(pointerGaze.x, pointerGaze.y, 'mouse');
+        else applyRigTilt(pointerGaze.x, pointerGaze.y);
       }
     } else if (ev.data.type === 'cursorTrack') {
       cursorGaze = { x: Number(ev.data.nx) || 0.45, y: Number(ev.data.ny) || 0 };
       lastCursorMs = Date.now();
-      if (scene3d && viewVisible && !isReducedMotion()) {
-        scene3d.setGazeTarget(cursorGaze.x, cursorGaze.y, 'cursor');
+      if (viewVisible && !isReducedMotion()) {
+        if (scene3d && $('dcPortrait').dataset.mode === 'webgl') scene3d.setGazeTarget(cursorGaze.x, cursorGaze.y, 'cursor');
+        else applyRigTilt(cursorGaze.x, cursorGaze.y);
       }
     } else if (ev.data.type === 'visibility') {
       viewVisible = Boolean(ev.data.visible);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0
+- **Razor-Sharp Retina Sanctum (Fixes Blur Completely):** Portrait plates (`portrait-3d.jpg`) now render natively full-bleed inside the live CSS 3D perspective rig (`dc-3d-rig`) — matching the ultra-sharp clarity of Calm mode with full live 3D tilt tracking your GNOME Wayland/X11/Windows cursor, breathing float, flickering diya, real 3-circle clockwise Aarti orbit, flying prasad offering, petals, sparkles, aura burst, and editor glow (zero WebGL bloom/MSAA blur, zero chunky frame shrinking the deity). Sculpted `.glb` 3D meshes continue mounting Three.js WebGL automatically.
+- **Fixed Fatal Offering Lock Bug:** Guarded missing `#dcVahanBadge` in minimal mode (`if (vahan)`) and wrapped offering/Aarti flows in `try/finally` so `Offer Prasad`, `Choose Specific Prasad…`, and `Perform Aarti` can never throw or hang mid-animation again.
+
 ## 0.11.2
 - **Fixed Real 3D Aarti Orbit (`scene3d.js`):** `Perform Aarti` previously animated the hidden 2D CSS diya behind WebGL; now orbits the live 3D brass diya & flickering flame in 3 smooth clockwise circles directly in front of the deity with golden aura, sparkles, bell sway, optional ghanti/shankh, and window-wide blessing glow.
 - **Fixed `Give Aashirvad Glow`, `Preview Festival Theme`, & `Toggle Ghanti & Shankh`:** Aashirvad now also fires the 3D golden ring wave & sparkles; festival overlay now renders above the stage border (`z-index: 7`) with status-bar confirmation; toggling sound ON plays an immediate bell chime; soundscape cycling posts status-bar feedback.
