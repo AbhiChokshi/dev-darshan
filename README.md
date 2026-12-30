@@ -9,6 +9,8 @@
 [![Deps](https://img.shields.io/badge/deps-0-brightgreen.svg)](package.json)
 [![Offline](https://img.shields.io/badge/offline-100%25-38bdf8.svg)](#sacred-soundscape)
 [![IDEs](https://img.shields.io/badge/IDEs-VS%20Code%20%7C%20Antigravity%20%7C%20Cursor%20%7C%20Windsurf%20%7C%20Kiro-a78bfa.svg)](#install)
+[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/i/abofficial.dev-darshan?label=VS%20Code%20Marketplace&color=38bdf8)](https://marketplace.visualstudio.com/items?itemName=abofficial.dev-darshan)
+[![Open VSX](https://img.shields.io/open-vsx/dt/abofficial/dev-darshan?label=Open%20VSX&color=a78bfa)](https://open-vsx.org/extension/abofficial/dev-darshan)
 [![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=github)](https://github.com/sponsors/AbhiChokshi)
 
 </div>
@@ -37,6 +39,13 @@
   - **7/10 Top Deities Active** (`Ganesh Bhagwan`, `Shiv Bhagwan`, `Shri Krishna`, `Hanuman Ji`, `Lakshmi Mata`, `Saraswati Mata`, `Kartikeya (Murugan)`); all **56 deities** stay preserved in `data/deities.js`.
   - **Strict Respectful Profiles:** `MATA_GRACE` (27/27 zero-wink guarantee for all Matas/Devis), `SERENE_BLESSING`, and `PLAYFUL_LEELA`.
 - **Offline 2026–2035 Panchang Festival Auto-Switch:** Includes Day 1–9 Navratri rotation, Ganeshotsav, Rath Yatra, Diwali, Dev Deepawali, Vishwakarma Puja, and more.
+
+## Install
+
+Search **`Dev Darshan`** (or **`abofficial.dev-darshan`**) directly inside your IDE's **Extensions** tab (`Ctrl+Shift+X` / `Cmd+Shift+X`) — or install from the store:
+
+- **VS Code:** [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=abofficial.dev-darshan)
+- **Antigravity IDE, Cursor, Windsurf, Kiro & VSCodium:** [Open VSX Registry](https://open-vsx.org/extension/abofficial/dev-darshan)
 
 ## Verification & Packaging
 
