@@ -17,6 +17,11 @@
 
 ---
 
+
+## Benchmarks
+
+![Dev Darshan Sandbox Benchmark Comparison](media/benchmark.svg)
+
 ## Highlights (`v0.13.1`)
 
 - **Minimal VS Code Pets–Style Sanctum:** Full-bleed 3D temple stage inside **Explorer**, **Source Control**, **Bottom Panel**, or its own **Activity Bar** tab (`Dev Darshan: Move Position`). All actions sit cleanly in the native `view/title` Codicon toolbar.
