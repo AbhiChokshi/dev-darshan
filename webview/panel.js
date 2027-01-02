@@ -512,7 +512,12 @@
       const row = document.createElement('button');
       row.type = 'button';
       row.className = `dc-deity-row${d.id === state.selectedDeityId ? ' selected' : ''}`;
-      row.innerHTML = `<span>${favSet.has(d.id) ? '★ ' : ''}${idx + 1}. ${d.name}</span><span class="dc-muted">${d.vahan.split(' ')[0]}</span>`;
+      const nameEl = document.createElement('span');
+      nameEl.textContent = `${favSet.has(d.id) ? '★ ' : ''}${idx + 1}. ${d.name}`;
+      const vahanEl = document.createElement('span');
+      vahanEl.className = 'dc-muted';
+      vahanEl.textContent = String(d.vahan || '').split(' ')[0];
+      row.append(nameEl, vahanEl);
       row.addEventListener('click', () => {
         $('dcBlessing').textContent = d.blessing;
         vscode.postMessage({ type: 'selectDeity', id: d.id });

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.13.2
+- **DOM Safety Hardening:** Replaced `row.innerHTML` template rendering in the deity list (`webview/panel.js`) with explicit `document.createElement` + `textContent` nodes.
+
 ## 0.13.1
 - **GitHub Sponsors Integration:** Wired live [GitHub Sponsors](https://github.com/sponsors/AbhiChokshi) across `package.json`, `.github/FUNDING.yml`, top & bottom `README.md` badges, and a quiet `Dev Darshan: Support on GitHub Sponsors` entry at the bottom of the `...` overflow menu / Command Palette (zero popups).
 
