@@ -20,7 +20,7 @@
 
 ## Benchmarks
 
-![Dev Darshan Sandbox Benchmark Comparison](media/benchmark.svg)
+![Dev Darshan Sandbox Benchmark Comparison](media/benchmark.png)
 
 ## Highlights (`v0.13.1`)
 
